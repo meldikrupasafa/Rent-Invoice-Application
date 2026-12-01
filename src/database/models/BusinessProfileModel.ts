@@ -61,7 +61,7 @@ export class BusinessProfileModel extends BaseModel {
         },
         email: {
           type: DataTypes.STRING,
-          defaultValue: 'meldikrupaprintstudio@gmail.com'
+          defaultValue: 'meldikrupasafa@gmail.com'
         },
         upiId: {
           type: DataTypes.STRING,

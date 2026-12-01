@@ -8,7 +8,7 @@ export class BusinessProfileRepository extends BaseRepository<any> {
         businessName: 'MELDI KRUPA SAFA',
         phonePrimary: '6352821777',
         phoneSecondary: '7211180283',
-        email: 'meldikrupaprintstudio@gmail.com',
+        email: 'meldikrupasafa@gmail.com',
         upiId: '6352821777@upi'
       });
     }

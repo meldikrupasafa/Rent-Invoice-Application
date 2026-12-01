@@ -35,6 +35,16 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 15d
+      - key: STORAGE_PROVIDER
+        value: auto
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: meldi-krupa-safa
       - key: R2_ACCOUNT_ID
         sync: false
       - key: R2_ACCESS_KEY_ID

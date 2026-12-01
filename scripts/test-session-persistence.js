@@ -84,7 +84,7 @@ async function testJwtAuthPersistence() {
 
   // STEP 3: Verify JWT payload signature & claims
   const decoded = JwtService.verifyToken(jwtToken);
-  if (!decoded || decoded.email !== 'admin@meldikrupasafa.com') {
+  if (!decoded || decoded.email !== 'meldikrupasafa@gmail.com') {
     throw new Error('JWT verification failed or returned incorrect user payload!');
   }
   console.log(
@@ -135,7 +135,7 @@ async function testJwtAuthPersistence() {
     Accept: 'application/json'
   });
   const meJson = JSON.parse(meRes.body);
-  if (meRes.statusCode !== 200 || meJson.data?.user?.email !== 'admin@meldikrupasafa.com') {
+  if (meRes.statusCode !== 200 || meJson.data?.user?.email !== 'meldikrupasafa@gmail.com') {
     throw new Error(`Expected HTTP 200 on /auth/me with Bearer token, got ${meRes.statusCode}`);
   }
   console.log('✓ /auth/me authenticated cleanly via Authorization: Bearer JWT!');

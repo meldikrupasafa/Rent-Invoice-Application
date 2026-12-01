@@ -44,7 +44,7 @@ module.exports = {
       },
       email: {
         type: Sequelize.STRING,
-        defaultValue: 'meldikrupaprintstudio@gmail.com'
+        defaultValue: 'meldikrupasafa@gmail.com'
       },
       upiId: {
         type: Sequelize.STRING,

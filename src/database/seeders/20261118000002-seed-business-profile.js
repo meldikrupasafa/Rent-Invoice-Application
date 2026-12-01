@@ -6,7 +6,7 @@ module.exports = {
       'BusinessProfiles',
       [
         {
-          id: '22222222-2222-4222-a222-222222222222',
+          id: '542b7e2d-8805-4826-854c-fa30f20b1064',
           businessName: 'MELDI KRUPA SAFA',
           address: 'Rangali Street',
           city: 'Botad',
@@ -15,7 +15,7 @@ module.exports = {
           pincode: '364710',
           phonePrimary: '6352821777',
           phoneSecondary: '7211180283',
-          email: 'meldikrupaprintstudio@gmail.com',
+          email: 'meldikrupasafa@gmail.com',
           upiId: '6352821777@upi',
           invoicePrefix: 'RNT',
           receiptPrefix: 'RC',
@@ -33,7 +33,7 @@ module.exports = {
   async down(queryInterface, Sequelize) {
     await queryInterface.bulkDelete(
       'BusinessProfiles',
-      { id: '22222222-2222-4222-a222-222222222222' },
+      { id: '542b7e2d-8805-4826-854c-fa30f20b1064' },
       {}
     );
   }

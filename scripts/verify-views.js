@@ -99,7 +99,7 @@ async function runVerification() {
     // TEST 2: Perform Login
     const postBody =
       'email=' +
-      encodeURIComponent('admin@meldikrupasafa.com') +
+      encodeURIComponent('meldikrupasafa@gmail.com') +
       '&password=' +
       encodeURIComponent('Admin@123');
     const authRes = await makeRequest('POST', '/auth/login', {}, postBody);
