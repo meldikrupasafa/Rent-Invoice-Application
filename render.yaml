@@ -4,7 +4,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    branch: master
+    branch: main
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /health
