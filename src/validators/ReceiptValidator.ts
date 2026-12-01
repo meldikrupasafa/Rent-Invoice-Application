@@ -4,7 +4,10 @@ export class ReceiptValidator {
   static createSchema = z.object({
     body: z.object({
       customerId: z.string().uuid('Customer is required'),
-      invoiceId: z.string().uuid().optional().nullable().or(z.literal('')),
+      invoiceId: z
+        .union([z.string().uuid(), z.literal(''), z.null()])
+        .optional()
+        .transform((val) => (val && val.trim() !== '' ? val : null)),
       receivedAmount: z.coerce.number().min(0.01, 'Received amount must be greater than 0'),
       discountAllowed: z.coerce.number().min(0).default(0),
       paymentMode: z.enum(['CASH IN HAND', 'BANK AC', 'UPI']).default('CASH IN HAND'),

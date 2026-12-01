@@ -21,6 +21,8 @@ export class InvoiceValidator {
           if (!Array.isArray(parsed)) return [];
           return parsed.map((item: any) => ({
             ...item,
+            productId:
+              item.productId && String(item.productId).trim() !== '' ? item.productId : null,
             quantity: Math.max(1, parseInt(item.quantity) || 1),
             rate: Math.max(0, parseFloat(item.rate) || 0)
           }));

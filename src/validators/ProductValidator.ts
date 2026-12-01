@@ -5,7 +5,10 @@ export class ProductValidator {
     body: z.object({
       shortCode: z.string().min(1, 'Product short name/code is required').trim(),
       title: z.string().optional().nullable(),
-      categoryId: z.string().uuid().optional().nullable().or(z.literal('')),
+      categoryId: z
+        .union([z.string().uuid(), z.literal(''), z.null()])
+        .optional()
+        .transform((val) => (val && val.trim() !== '' ? val : null)),
       totalStock: z.coerce.number().int().min(1, 'Quantity must be at least 1').default(1),
       unit: z.enum(['PCS', 'MTR', 'BAG', 'BAL', 'BDL', 'BKL', 'Unit']).default('PCS'),
       rentPrice: z.coerce.number().min(0, 'Rent price cannot be negative').default(0),

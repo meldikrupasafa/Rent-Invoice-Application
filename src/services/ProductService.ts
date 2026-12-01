@@ -23,6 +23,7 @@ export class ProductService extends BaseService<any> {
 
     const payload = {
       ...productData,
+      categoryId: productData.categoryId || null,
       photoUrls: photoUrls.length ? photoUrls.slice(0, 4) : ['/assets/logo.jpg']
     };
 
@@ -53,6 +54,7 @@ export class ProductService extends BaseService<any> {
 
     return this.productRepo.update(id, {
       ...productData,
+      categoryId: productData.categoryId || null,
       photoUrls: updatedPhotos
     });
   }
