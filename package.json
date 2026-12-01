@@ -108,6 +108,7 @@
   "allowScripts": {
     "esbuild@0.28.2": true,
     "puppeteer@23.11.1": true,
-    "sharp@0.33.5": true
+    "sharp@0.33.5": true,
+    "es5-ext@0.10.64": true
   }
 }
