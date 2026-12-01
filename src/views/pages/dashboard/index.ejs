@@ -1,0 +1,236 @@
+<div class="space-y-4 sm:space-y-6">
+
+  <!-- Promo / Business Luxury Banner (Solid Dark Background with High Contrast) -->
+  <div style="background-color: #121212; color: #ffffff;" class="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg border-2 border-gold-400/40 p-4 sm:p-5">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 sm:gap-4">
+      
+      <!-- Brand & Title Left (Compact and fully responsive on mobile) -->
+      <div class="flex items-center gap-3 w-full sm:w-auto min-w-0">
+        <img 
+          src="/assets/logo.jpg" 
+          alt="Meldi Krupa Safa Logo" 
+          style="width: 56px; height: 56px;" 
+          class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-gold-400 object-cover shadow-md shrink-0"
+        >
+        <div class="min-w-0 flex-1">
+          <span style="background-color: #16A34A; color: #ffffff;" class="inline-block px-2 py-0.5 text-[10px] sm:text-xs font-black rounded-md uppercase tracking-wider mb-1 shadow-2xs">
+            Wedding Clothes Rent
+          </span>
+          <h2 style="color: #D4AF37;" class="text-sm sm:text-xl font-black tracking-wide leading-tight">
+            MELDI KRUPA SAFA
+          </h2>
+          <!-- Mobile flex-col layout for details; horizontal row on sm+ screens -->
+          <div style="color: #E2E8F0;" class="flex flex-col sm:flex-row sm:items-center text-[10px] sm:text-xs font-medium mt-1 gap-0.5 sm:gap-2 leading-tight">
+            <span>Botad, Gujarat</span>
+            <span class="hidden sm:inline opacity-60">•</span>
+            <span>Mo: 6352821777</span>
+            <span class="hidden sm:inline opacity-60">•</span>
+            <span style="color: #D4AF37;" class="font-bold">Wedding Safa Rentals</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Right (Solid Vivid Emerald & Crimson) -->
+      <div class="flex items-center gap-2 w-full sm:w-auto shrink-0 pt-1 sm:pt-0 border-t border-white/10 sm:border-0">
+        <a 
+          href="https://wa.me/916352821777" 
+          target="_blank" 
+          style="background-color: #16A34A; color: #ffffff;" 
+          class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md hover:brightness-110 active:scale-95 transition-all"
+        >
+          <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+          <span>WhatsApp</span>
+        </a>
+        <a 
+          href="tel:6352821777" 
+          style="background-color: #8B1D2C; color: #ffffff;" 
+          class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md hover:brightness-110 active:scale-95 transition-all"
+        >
+          <svg class="w-4 h-4 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+          <span>Call Shop</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Financial Snapshot & Period Selector Card -->
+  <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-xs border border-slate-100 space-y-4">
+    <!-- Period Dropdown -->
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div class="relative inline-block text-left">
+        <select 
+          onchange="location.href='/dashboard?period=' + this.value" 
+          class="appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold py-2 pl-3.5 pr-8 rounded-xl cursor-pointer focus:outline-hidden focus:ring-1 focus:ring-brand-800"
+        >
+          <option value="today" <%= currentPeriod === 'today' ? 'selected' : '' %>>Today</option>
+          <option value="yesterday" <%= currentPeriod === 'yesterday' ? 'selected' : '' %>>Yesterday</option>
+          <option value="this_week" <%= currentPeriod === 'this_week' ? 'selected' : '' %>>This Week</option>
+          <option value="last_week" <%= currentPeriod === 'last_week' ? 'selected' : '' %>>Last Week</option>
+          <option value="this_month" <%= currentPeriod === 'this_month' ? 'selected' : '' %>>This Month</option>
+          <option value="last_month" <%= currentPeriod === 'last_month' ? 'selected' : '' %>>Last Month</option>
+          <option value="this_year" <%= currentPeriod === 'this_year' ? 'selected' : '' %>>This Year</option>
+          <option value="last_year" <%= currentPeriod === 'last_year' ? 'selected' : '' %>>Last Year</option>
+          <option value="all" <%= currentPeriod === 'all' ? 'selected' : '' %>>All Time</option>
+        </select>
+        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2.5 text-slate-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+        </div>
+      </div>
+      <span class="text-xs font-semibold text-slate-400">Financial Overview</span>
+    </div>
+
+    <!-- 4 Counters Grid (Responsive 2-cols on mobile, 4-cols on tablet & desktop) -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+      <!-- Cash In Hand -->
+      <div class="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-100 hover:border-slate-200 transition-colors">
+        <span class="text-[11px] text-slate-500 font-bold tracking-wider block mb-1">CASH IN HAND</span>
+        <span class="text-base sm:text-xl font-black text-slate-800"><%= CurrencyFormatter.format(metrics.cashInHand) %></span>
+      </div>
+
+      <!-- Bank AC -->
+      <div class="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-100 hover:border-slate-200 transition-colors">
+        <span class="text-[11px] text-slate-500 font-bold tracking-wider block mb-1">BANK AC</span>
+        <span class="text-base sm:text-xl font-black text-slate-800"><%= CurrencyFormatter.format(metrics.bankAc) %></span>
+      </div>
+
+      <!-- Expense -->
+      <div class="bg-rose-50/50 p-3.5 sm:p-4 rounded-2xl border border-rose-100/70 hover:border-rose-200 transition-colors">
+        <span class="text-[11px] text-rose-500 font-bold tracking-wider block mb-1">EXPENSE</span>
+        <span class="text-base sm:text-xl font-black text-rose-700"><%= CurrencyFormatter.format(metrics.expense) %></span>
+      </div>
+
+      <!-- Income -->
+      <div class="bg-emerald-50/50 p-3.5 sm:p-4 rounded-2xl border border-emerald-100/70 hover:border-emerald-200 transition-colors">
+        <span class="text-[11px] text-emerald-600 font-bold tracking-wider block mb-1">INCOME</span>
+        <span class="text-base sm:text-xl font-black text-emerald-700"><%= CurrencyFormatter.format(metrics.income) %></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Shortcut Section Header -->
+  <div class="flex items-center justify-between px-1">
+    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Menu Shortcut</h3>
+    <a href="/settings" class="text-slate-400 hover:text-slate-600 transition-colors" title="Settings">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+    </a>
+  </div>
+
+  <!-- 12 Grid Shortcuts (Responsive: 3 cols on mobile, 4 cols on tablet, 6 cols on desktop) -->
+  <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3.5">
+    <!-- 1. Products -->
+    <a href="/products" class="bg-white p-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-emerald-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-emerald-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+      </div>
+      <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-emerald-700 transition-colors leading-tight block text-center break-words">Products</span>
+    </a>
+
+    <!-- 2. Rent Invoice -->
+    <a href="/invoices" class="bg-white p-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-teal-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-teal-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+      </div>
+      <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-teal-700 transition-colors leading-tight block text-center break-words">Rent<br>Invoice</span>
+    </a>
+
+    <!-- 3. Sale Invoice -->
+    <a href="/invoices/new?type=sale" class="bg-white p-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-cyan-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-cyan-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+      </div>
+      <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-cyan-700 transition-colors leading-tight block text-center break-words">Sale<br>Invoice</span>
+    </a>
+
+    <!-- 4. Purchase/Bill -->
+    <a href="/products/new" class="bg-white p-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-indigo-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-indigo-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+      </div>
+      <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-indigo-700 transition-colors leading-tight block text-center break-words">Purchase /<br>Bill</span>
+    </a>
+
+    <!-- 5. Receipt -->
+    <a href="/receipts/new" class="bg-white p-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-emerald-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-emerald-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </div>
+      <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-emerald-700 transition-colors leading-tight block text-center break-words">Receipt</span>
+    </a>
+
+    <!-- 6. Payment -->
+    <a href="/receipts/new" class="bg-white p-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-amber-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-amber-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+      </div>
+      <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-amber-700 transition-colors leading-tight block text-center break-words">Payment</span>
+    </a>
+
+    <!-- 7. Expenses -->
+    <a href="/expenses" class="bg-white p-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-rose-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-rose-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+      </div>
+      <span class="text-[11px] sm:text-xs font-bold text-slate-700 group-hover:text-rose-700 transition-colors leading-tight block text-center break-words">Expenses</span>
+    </a>
+
+    <!-- 8. Delivery(PickUp) -->
+    <a href="/deliveries" class="bg-white px-1 py-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-blue-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-blue-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20"></path></svg>
+      </div>
+      <span class="text-[10.5px] sm:text-xs font-bold text-slate-700 group-hover:text-blue-700 transition-colors leading-tight block text-center">Delivery<br><span class="text-[9px] sm:text-[10px] text-slate-400 font-medium">(PickUp)</span></span>
+    </a>
+
+    <!-- 9. Return -->
+    <a href="/returns" class="bg-white px-1 py-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-orange-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-orange-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+      </div>
+      <span class="text-[10.5px] sm:text-xs font-bold text-slate-700 group-hover:text-orange-700 transition-colors leading-tight block text-center">Return</span>
+    </a>
+
+    <!-- 10. Check Available -->
+    <a href="/products/check-available" class="bg-white px-1 py-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-purple-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-purple-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+      </div>
+      <span class="text-[10.5px] sm:text-xs font-bold text-slate-700 group-hover:text-purple-700 transition-colors leading-tight block text-center">Check<br>Available</span>
+    </a>
+
+    <!-- 11. Available List -->
+    <a href="/products/available-list" class="bg-white px-1 py-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-emerald-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-emerald-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+      </div>
+      <span class="text-[10.5px] sm:text-xs font-bold text-slate-700 group-hover:text-emerald-700 transition-colors leading-tight block text-center">Available<br>List</span>
+    </a>
+
+    <!-- 12. Account/Register -->
+    <a href="/customers" class="bg-white px-1 py-2 sm:p-3.5 rounded-2xl border border-slate-100 shadow-2xs hover:shadow-md hover:border-sky-200 flex flex-col items-center justify-center text-center transition-all group active:scale-95 min-h-[96px] sm:min-h-[112px] overflow-hidden">
+      <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-1.5 group-hover:scale-105 group-hover:bg-sky-100 transition-all shrink-0">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+      </div>
+      <span class="text-[10.5px] sm:text-xs font-bold text-slate-700 group-hover:text-sky-700 transition-colors leading-tight block text-center">Account /<br><span class="text-[9px] sm:text-[10px] text-slate-400 font-medium">Register</span></span>
+    </a>
+  </div>
+
+  <!-- Help & Support Bar -->
+  <div class="bg-white p-4 rounded-2xl sm:rounded-3xl border border-slate-100 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3 mb-0 sm:mb-2">
+    <div class="flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span class="text-xs font-bold text-slate-700">Meldi Krupa Safa Customer & Booking Helpline</span>
+    </div>
+    <div class="flex items-center gap-2 w-full sm:w-auto">
+      <a href="https://wa.me/916352821777" target="_blank" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold flex items-center justify-center gap-1.5 border border-emerald-200 transition-colors">
+        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+      <a href="tel:6352821777" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+        <svg class="w-3.5 h-3.5 fill-none stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+        <span>Call Shop</span>
+      </a>
+    </div>
+  </div>
+
+</div>

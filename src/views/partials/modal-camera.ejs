@@ -1,0 +1,96 @@
+<!-- LIVE CAMERA CAPTURE MODAL -->
+<div 
+  id="liveCameraModal" 
+  class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6 hidden transition-all duration-300"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cameraModalTitle"
+>
+  <!-- Modal Header Bar -->
+  <div class="w-full max-w-lg flex items-center justify-between text-white pb-3 shrink-0">
+    <div class="flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+      <h3 id="cameraModalTitle" class="text-sm font-bold tracking-wide">Live Camera Photo</h3>
+    </div>
+    
+    <div class="flex items-center gap-3">
+      <!-- Switch Camera Button (Front / Rear) -->
+      <button 
+        type="button" 
+        id="switchCameraBtn" 
+        onclick="CameraManager.switchCamera()" 
+        class="p-2 bg-white/10 hover:bg-white/20 rounded-xl text-white transition-all active:scale-95 text-xs flex items-center gap-1.5"
+        title="Switch Camera (Front/Rear)"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        <span class="hidden sm:inline">Flip</span>
+      </button>
+
+      <!-- Close Button -->
+      <button 
+        type="button" 
+        onclick="CameraManager.close()" 
+        class="p-2 bg-white/10 hover:bg-rose-600 rounded-xl text-white transition-colors"
+        title="Close Camera"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Camera Viewfinder Viewport -->
+  <div class="w-full max-w-lg flex-1 flex items-center justify-center relative min-h-0 my-auto overflow-hidden rounded-3xl border-2 border-white/20 bg-black shadow-2xl">
+    <video 
+      id="cameraVideoFeed" 
+      autoplay 
+      playsinline 
+      muted 
+      class="w-full h-full object-cover rounded-3xl"
+    ></video>
+
+    <!-- Overlay Framing Grid (Golden Rule) -->
+    <div class="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3 opacity-20 border border-white">
+      <div class="border-r border-b border-white"></div>
+      <div class="border-r border-b border-white"></div>
+      <div class="border-b border-white"></div>
+      <div class="border-r border-b border-white"></div>
+      <div class="border-r border-b border-white"></div>
+      <div class="border-b border-white"></div>
+      <div class="border-r border-white"></div>
+      <div class="border-r border-white"></div>
+      <div></div>
+    </div>
+
+    <!-- Hidden Capture Canvas -->
+    <canvas id="cameraCaptureCanvas" class="hidden"></canvas>
+  </div>
+
+  <!-- Modal Bottom Actions Bar -->
+  <div class="w-full max-w-lg pt-4 pb-2 flex flex-col items-center gap-3 shrink-0">
+    <!-- Big Round Shutter Button -->
+    <div class="flex items-center justify-center gap-6">
+      <button 
+        type="button" 
+        id="cameraShutterBtn" 
+        onclick="CameraManager.snapPhoto()" 
+        class="w-20 h-20 rounded-full bg-white/20 border-4 border-white flex items-center justify-center shadow-2xl active:scale-90 transition-transform group"
+        title="Take Picture"
+      >
+        <div class="w-14 h-14 rounded-full bg-emerald-500 group-hover:bg-emerald-400 group-active:bg-emerald-600 transition-colors shadow-inner"></div>
+      </button>
+    </div>
+
+    <p class="text-[11px] text-slate-300 font-medium text-center">
+      Position safa attire or customer ID inside the frame and tap the green button
+    </p>
+
+    <!-- Native Camera Fallback Link (for devices that prefer native camera app) -->
+    <button 
+      type="button" 
+      onclick="CameraManager.useNativeFallback()" 
+      class="text-xs text-slate-400 hover:text-white underline font-semibold transition-colors mt-1"
+    >
+      Or switch to phone's native camera app
+    </button>
+  </div>
+</div>

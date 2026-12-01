@@ -1,0 +1,99 @@
+<!-- Global Delete Confirmation Modal (Yes/No PWA Dialog) -->
+<div 
+  id="deleteConfirmModal" 
+  class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" 
+  onclick="if(event.target === this) closeDeleteConfirmModal()"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="deleteConfirmTitle"
+>
+  <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center space-y-4 animate-in fade-in zoom-in-95 duration-150">
+    <!-- Danger Trash Icon Badge -->
+    <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-100 shadow-inner">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+      </svg>
+    </div>
+
+    <!-- Title & Description -->
+    <div>
+      <h3 id="deleteConfirmTitle" class="text-base font-black text-slate-800">
+        Confirm Deletion
+      </h3>
+      <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+        Are you sure you want to delete <span id="deleteConfirmItemName" class="font-bold text-slate-800">this record</span>?
+      </p>
+      <p class="text-[11px] text-slate-400 mt-1">
+        This record will be safely soft-deleted and removed from active view.
+      </p>
+    </div>
+
+    <!-- Hidden Form for POST Deletion -->
+    <form id="deleteConfirmForm" method="POST" action="" class="hidden"></form>
+
+    <!-- Modal Action Buttons (Cancel / Yes, Delete) -->
+    <div class="flex gap-2.5 w-full pt-2">
+      <button 
+        type="button" 
+        onclick="closeDeleteConfirmModal()" 
+        class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors cursor-pointer active:scale-98"
+      >
+        Cancel
+      </button>
+      <button 
+        type="button" 
+        id="deleteConfirmActionBtn"
+        onclick="executeConfirmedDelete()" 
+        class="flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md transition-all active:scale-98 cursor-pointer"
+      >
+        Yes, Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let deleteConfirmCallback = null;
+
+  function openDeleteConfirmModal(actionUrl, itemName, callback = null) {
+    deleteConfirmCallback = callback;
+    const modal = document.getElementById('deleteConfirmModal');
+    const form = document.getElementById('deleteConfirmForm');
+    const nameEl = document.getElementById('deleteConfirmItemName');
+    
+    if (nameEl) nameEl.textContent = itemName || 'this record';
+    if (form) form.action = actionUrl || '';
+
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function closeDeleteConfirmModal() {
+    const modal = document.getElementById('deleteConfirmModal');
+    deleteConfirmCallback = null;
+    if (modal) modal.classList.add('hidden');
+  }
+
+  function executeConfirmedDelete() {
+    if (deleteConfirmCallback && typeof deleteConfirmCallback === 'function') {
+      const cb = deleteConfirmCallback;
+      closeDeleteConfirmModal();
+      cb();
+      return;
+    }
+    const form = document.getElementById('deleteConfirmForm');
+    if (form && form.action) {
+      const btn = document.getElementById('deleteConfirmActionBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Deleting...';
+      }
+      form.submit();
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeDeleteConfirmModal();
+    }
+  });
+</script>

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.meldikrupasafa.rentinvoice",
+      "sha256_cert_fingerprints": [
+        "14:6D:E9:7D:0C:52:AB:71:34:25:87:CD:7A:B3:26:FA:F2:F2:35:86:14:D6:7F:65:21:44:6C:54:E9:9C:21:64"
+      ]
+    }
+  }
+]

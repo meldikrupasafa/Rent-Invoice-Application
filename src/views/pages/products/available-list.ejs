@@ -1,0 +1,89 @@
+<div class="space-y-4">
+  <!-- Date Filter Bar -->
+  <form action="/products/available-list" method="GET" onsubmit="return validateFilterDates(event)" class="bg-white p-4 rounded-2xl shadow-xs border border-slate-100 space-y-3">
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">From Date</label>
+        <input type="datetime-local" id="filterDeliveryDate" name="deliveryDate" value="<%= deliveryDate %>" onchange="handleFilterDeliveryChange()" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold">
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">To Date</label>
+        <input type="datetime-local" id="filterReturnDate" name="returnDate" value="<%= returnDate %>" class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold">
+      </div>
+    </div>
+    <span id="filterDateWarning" class="text-[9px] font-bold text-rose-500 hidden block">⚠️ To Date must be after From Date!</span>
+    <button type="submit" class="w-full py-2 bg-brand-800 text-white rounded-xl text-xs font-bold shadow-xs">
+      Filter Available Attires
+    </button>
+  </form>
+
+  <script>
+    function handleFilterDeliveryChange() {
+      const d = document.getElementById('filterDeliveryDate');
+      const r = document.getElementById('filterReturnDate');
+      if (d?.value && r) {
+        r.min = d.value;
+        if (!r.value || new Date(r.value) <= new Date(d.value)) {
+          const bump = new Date(new Date(d.value).getTime() + 24 * 60 * 60 * 1000);
+          bump.setMinutes(bump.getMinutes() - bump.getTimezoneOffset());
+          r.value = bump.toISOString().slice(0, 16);
+        }
+      }
+    }
+
+    function validateFilterDates(e) {
+      const d = document.getElementById('filterDeliveryDate')?.value;
+      const r = document.getElementById('filterReturnDate')?.value;
+      const warn = document.getElementById('filterDateWarning');
+      if (d && r && new Date(r) <= new Date(d)) {
+        e.preventDefault();
+        if (warn) warn.classList.remove('hidden');
+        if (typeof UIManager !== 'undefined') {
+          UIManager.showToast('To Date must be after From Date!', 'error');
+        } else {
+          alert('To Date must be after From Date!');
+        }
+        return false;
+      }
+      if (warn) warn.classList.add('hidden');
+      return true;
+    }
+  </script>
+
+  <!-- Products Grid (1 col mobile, 2 col tablet, 3 col desktop) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <% products.forEach(product => { %>
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-2xs flex gap-3.5 items-center">
+        <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100">
+          <% if (product.photoUrls && product.photoUrls.length > 0) { %>
+            <img src="<%= product.photoUrls[0] %>" alt="<%= product.shortCode %>" class="w-full h-full object-cover">
+          <% } else { %>
+            <div class="w-full h-full flex items-center justify-center text-[9px] text-slate-400 font-bold">NO IMG</div>
+          <% } %>
+        </div>
+
+        <div class="flex-1 min-w-0">
+          <h4 class="text-xs font-bold text-slate-800 truncate"><%= product.shortCode %> - <%= product.title || '' %></h4>
+          <p class="text-[11px] text-slate-500 mt-0.5">Rent: <span class="font-bold text-slate-800"><%= CurrencyFormatter.format(product.rentPrice) %></span></p>
+          <div class="flex items-center gap-2 mt-1">
+            <% if (product.availableQty > 0) { %>
+              <span class="inline-block px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md text-[10px] font-bold">
+                Available: <%= product.availableQty %>/<%= product.totalStock %>
+              </span>
+            <% } else { %>
+              <span class="inline-block px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-md text-[10px] font-bold">
+                Booked Out
+              </span>
+            <% } %>
+          </div>
+        </div>
+
+        <% if (product.availableQty > 0) { %>
+          <a href="/invoices/new?productId=<%= product.id %>" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg shadow-xs shrink-0">
+            Book
+          </a>
+        <% } %>
+      </div>
+    <% }) %>
+  </div>
+</div>

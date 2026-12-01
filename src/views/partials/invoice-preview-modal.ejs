@@ -1,0 +1,223 @@
+<!-- In-App Responsive Invoice Print / Preview Modal (PWA & Mobile Optimized) -->
+<div 
+  id="invoicePreviewModal" 
+  class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs hidden flex flex-col items-center justify-center p-0 sm:p-4 transition-all duration-200"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="invoicePreviewTitle"
+>
+  <div class="relative w-full h-full sm:h-[94vh] sm:max-w-4xl bg-white sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+    
+    <!-- Top Sticky Navigation Bar -->
+    <div class="bg-white px-2.5 sm:px-6 py-2 sm:py-3 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0 shadow-2xs">
+      
+      <!-- Left: Back Button & Concise Invoice Title -->
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button 
+          type="button" 
+          onclick="closeInvoicePreview()" 
+          class="p-1.5 sm:p-2 -ml-1 text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors flex items-center gap-1 font-bold text-xs shrink-0 active:scale-95 cursor-pointer" 
+          title="Back to Rent Invoices List"
+          aria-label="Back to Rent Invoices List"
+        >
+          <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          <span class="text-xs font-bold text-slate-700 hidden sm:inline">Back</span>
+        </button>
+
+        <div class="min-w-0">
+          <h3 id="invoicePreviewTitle" class="text-xs sm:text-sm font-black text-slate-800 truncate leading-tight">
+            Invoice Preview
+          </h3>
+        </div>
+      </div>
+
+      <!-- Right: Action Buttons (Zoom Toggle, Print, Download, Close) -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        
+        <!-- Zoom Toggle Button: Fit vs 100% -->
+        <button 
+          type="button" 
+          id="modalZoomToggleBtn" 
+          onclick="toggleModalZoom()" 
+          class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 transition-colors active:scale-95 shadow-2xs cursor-pointer"
+          title="Toggle Zoom: Fit to Screen / 100% Size"
+        >
+          <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
+          <span id="modalZoomLabel">100%</span>
+        </button>
+
+        <!-- Print Button -->
+        <button 
+          type="button" 
+          onclick="printModalInvoice()" 
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-brand-800 hover:bg-brand-900 text-white text-xs font-bold flex items-center justify-center gap-1 shadow-2xs active:scale-95 transition-all cursor-pointer"
+          title="Print Invoice / Save as PDF"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+          <span>Print</span>
+        </button>
+
+        <!-- Download PDF File Button -->
+        <a 
+          id="modalDownloadPdfBtn" 
+          href="#" 
+          class="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1 border border-slate-200/80 transition-colors active:scale-95 shadow-2xs cursor-pointer"
+          title="Download PDF File"
+        >
+          <svg class="w-4 h-4 shrink-0 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span class="hidden sm:inline">Download</span>
+        </a>
+
+        <!-- Close Cross Button -->
+        <button 
+          type="button" 
+          onclick="closeInvoicePreview()" 
+          class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors shrink-0 cursor-pointer" 
+          title="Close Preview"
+          aria-label="Close Preview"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Modal Content: Zero-latency HTML Invoice Preview Iframe -->
+    <div class="flex-1 min-h-0 bg-slate-100 relative overflow-hidden flex flex-col">
+      <!-- Loading Spinner -->
+      <div id="invoiceLoadingSpinner" class="absolute inset-0 flex items-center justify-center bg-white/90 z-10 transition-opacity">
+        <div class="flex items-center gap-2.5 text-xs font-bold text-slate-600 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+          <span class="w-4 h-4 border-2 border-brand-800 border-t-transparent rounded-full animate-spin"></span>
+          <span>Loading invoice sheet...</span>
+        </div>
+      </div>
+
+      <!-- Live Invoice Sheet Frame with Smooth Scrolling -->
+      <div class="flex-1 min-h-0 w-full overflow-auto bg-slate-100 flex justify-center">
+        <iframe 
+          id="invoicePrintFrame" 
+          src="" 
+          class="w-full h-full border-0 bg-white flex-1 min-h-full"
+          onload="onInvoiceFrameLoaded()"
+        ></iframe>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let isInvoiceModalOpen = false;
+  let modalZoomIsFit = true;
+
+  function openInvoicePreview(invoiceId, invoiceNumber) {
+    const modal = document.getElementById('invoicePreviewModal');
+    const frame = document.getElementById('invoicePrintFrame');
+    const title = document.getElementById('invoicePreviewTitle');
+    const downloadBtn = document.getElementById('modalDownloadPdfBtn');
+    const spinner = document.getElementById('invoiceLoadingSpinner');
+    const zoomLabel = document.getElementById('modalZoomLabel');
+
+    if (!modal || !frame) return;
+
+    isInvoiceModalOpen = true;
+    modalZoomIsFit = true;
+    if (zoomLabel) zoomLabel.innerText = '100%';
+
+    // Concise title formatting: e.g. "RNT# 32"
+    const cleanTitle = invoiceNumber ? invoiceNumber.replace(/^Invoice\s+/i, '').trim() : 'Invoice Preview';
+    title.innerText = cleanTitle;
+    
+    // Set direct PDF download link
+    const cleanNum = cleanTitle.replace(/[^a-zA-Z0-9_-]/g, '_');
+    downloadBtn.href = `/invoices/pdf/${invoiceId}?download=1&ngrok-skip-browser-warning=true`;
+    downloadBtn.setAttribute('download', `Invoice-${cleanNum}.pdf`);
+
+    // Load in-app HTML print template
+    if (spinner) spinner.classList.remove('hidden');
+    frame.src = `/invoices/print-html/${invoiceId}?ngrok-skip-browser-warning=true`;
+    
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+
+    // Push history state so Android hardware/gesture back button closes the modal
+    // and stays directly on the Rent Invoice List page without closing the PWA app!
+    try {
+      window.history.pushState({ invoiceModalOpen: true, id: invoiceId }, '', '#preview-' + invoiceId);
+    } catch (_) {}
+  }
+
+  function onInvoiceFrameLoaded() {
+    const spinner = document.getElementById('invoiceLoadingSpinner');
+    if (spinner) spinner.classList.add('hidden');
+
+    const frame = document.getElementById('invoicePrintFrame');
+    if (frame && frame.contentWindow && frame.contentWindow.setInvoiceZoom) {
+      // Default to auto-fit to screen width on mobile
+      frame.contentWindow.setInvoiceZoom(modalZoomIsFit ? 'fit' : 'actual');
+    }
+  }
+
+  function toggleModalZoom() {
+    const frame = document.getElementById('invoicePrintFrame');
+    const zoomLabel = document.getElementById('modalZoomLabel');
+    if (!frame || !frame.contentWindow) return;
+
+    modalZoomIsFit = !modalZoomIsFit;
+    if (modalZoomIsFit) {
+      if (zoomLabel) zoomLabel.innerText = '100%';
+      if (frame.contentWindow.setInvoiceZoom) frame.contentWindow.setInvoiceZoom('fit');
+    } else {
+      if (zoomLabel) zoomLabel.innerText = 'Fit';
+      if (frame.contentWindow.setInvoiceZoom) frame.contentWindow.setInvoiceZoom('actual');
+    }
+  }
+
+  function closeInvoicePreview(fromPopState = false) {
+    const modal = document.getElementById('invoicePreviewModal');
+    const frame = document.getElementById('invoicePrintFrame');
+    if (!modal || !isInvoiceModalOpen) return;
+
+    isInvoiceModalOpen = false;
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+    
+    // Clear iframe to free memory
+    if (frame) frame.src = 'about:blank';
+
+    // If closed via on-screen button or click (not hardware back), pop history state
+    if (!fromPopState) {
+      if (window.history.state && window.history.state.invoiceModalOpen) {
+        window.history.back();
+      } else if (window.location.hash.startsWith('#preview-')) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    }
+  }
+
+  function printModalInvoice() {
+    const frame = document.getElementById('invoicePrintFrame');
+    if (frame && frame.contentWindow) {
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch (err) {
+        window.print();
+      }
+    }
+  }
+
+  // Intercept Android Hardware Back Button / Swipe-to-Back gesture
+  window.addEventListener('popstate', (e) => {
+    if (isInvoiceModalOpen) {
+      closeInvoicePreview(true);
+    }
+  });
+
+  // Also close on Escape key on desktop
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isInvoiceModalOpen) {
+      closeInvoicePreview();
+    }
+  });
+</script>

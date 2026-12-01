@@ -1,0 +1,140 @@
+<div class="space-y-4">
+  
+  <!-- Responsive 2-Column Split: Sheet on Left, Actions & UPI QR on Right -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    
+    <!-- Left Column: Invoice Sheet Preview (lg:col-span-2) -->
+    <div class="lg:col-span-2 space-y-4">
+      
+      <!-- Invoice Sheet Document Card -->
+      <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-xs border border-slate-100 space-y-5">
+        
+        <!-- Header: Business Info & Logo -->
+        <div class="flex justify-between items-start pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-black text-brand-800 uppercase tracking-wider"><%= business.businessName %></span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight mt-0.5"><%= invoice.invoiceNumber %></h2>
+            <p class="text-xs text-slate-400 mt-0.5"><%= DateFormatter.toDisplayDateTime(invoice.entryDate) %></p>
+          </div>
+          <img src="/assets/logo.jpg" alt="Logo" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-gold-400 object-cover shadow-sm shrink-0">
+        </div>
+
+        <!-- Customer Details Box -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1.5 text-xs">
+          <p class="font-bold text-slate-800 text-sm">To: <%= invoice.customer ? invoice.customer.fullName : 'Customer' %></p>
+          <p class="text-slate-600 font-medium">Primary Mobile: <span class="font-mono text-slate-800"><%= invoice.customer ? invoice.customer.mobilePrimary : '' %></span></p>
+          <p class="text-slate-500">Delivery Address: <%= invoice.customer?.shippingAddress || invoice.customer?.billingAddress || 'Botad, Gujarat' %></p>
+          <% if (invoice.notes) { %>
+            <p class="text-brand-800 font-semibold pt-1 border-t border-slate-200">Notes: <%= invoice.notes %></p>
+          <% } %>
+        </div>
+
+        <!-- Items Table -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Booked Attire Items</h3>
+          
+          <div class="space-y-2.5">
+            <% invoice.items.forEach((item, index) => { %>
+              <div class="flex gap-3.5 p-3 rounded-2xl border border-slate-100 bg-white shadow-2xs items-center hover:border-slate-200 transition-colors">
+                <img src="<%= item.photoSnapshot || '/assets/logo.jpg' %>" alt="<%= item.productCodeSnapshot %>" class="w-14 h-14 rounded-xl object-cover border border-slate-100 shrink-0">
+                <div class="flex-1 min-w-0 text-xs">
+                  <span class="font-black text-slate-800 text-sm block"><%= item.productCodeSnapshot %></span>
+                  <p class="text-slate-500 text-xs truncate"><%= item.description || 'Wedding Safa Attire' %></p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    <%= DateFormatter.toDisplayDate(item.deliveryDateTime) %> → <%= DateFormatter.toDisplayDate(item.returnDateTime) %>
+                  </p>
+                </div>
+                <div class="text-right text-xs shrink-0">
+                  <span class="font-black text-slate-800 text-sm block"><%= CurrencyFormatter.format(item.totalAmount) %></span>
+                  <span class="block text-[11px] text-slate-400 font-medium"><%= item.quantity %> x <%= CurrencyFormatter.toNumeric(item.rate) %></span>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <!-- Financial Breakdown -->
+        <div class="pt-4 border-t border-slate-100 space-y-2 text-xs">
+          <div class="flex justify-between text-slate-600">
+            <span>Sub Total:</span>
+            <span class="font-semibold text-slate-800"><%= CurrencyFormatter.format(invoice.subTotal) %></span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Discount:</span>
+            <span class="font-semibold text-slate-700">- <%= CurrencyFormatter.format(invoice.discountValue) %></span>
+          </div>
+          <div class="flex justify-between text-slate-800 font-bold text-sm pt-2 border-t border-slate-100">
+            <span>Total Bill Amount:</span>
+            <span class="font-black text-slate-900 text-base"><%= CurrencyFormatter.format(invoice.totalAmount) %></span>
+          </div>
+          <div class="flex justify-between text-emerald-700 font-bold">
+            <span>Advance Paid (<%= invoice.paymentMode %>):</span>
+            <span><%= CurrencyFormatter.format(invoice.advanceAmount) %></span>
+          </div>
+          <div class="flex justify-between text-rose-600 font-bold text-sm pt-2 border-t border-slate-100">
+            <span>Pending Balance:</span>
+            <span class="text-base font-black"><%= CurrencyFormatter.format(invoice.pendingAmount) %></span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Right Column: Actions & Dynamic UPI QR Scan (lg:col-span-1 lg:sticky lg:top-24) -->
+    <div class="lg:col-span-1 space-y-4 lg:sticky lg:top-24">
+      
+      <!-- Primary Action Buttons Card -->
+      <div class="bg-white p-5 rounded-3xl shadow-xs border border-slate-100 space-y-3">
+        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider pb-1 border-b border-slate-100">
+          Quick Actions
+        </h3>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openInvoicePreview('<%= invoice.id %>', '<%= invoice.invoiceNumber %>')" class="py-2.5 bg-brand-800 hover:bg-brand-900 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all active:scale-98 cursor-pointer" title="Preview & Print Invoice">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+            <span>Preview & Print</span>
+          </button>
+          <a href="/invoices/pdf/<%= invoice.id %>?download=1&ngrok-skip-browser-warning=true" download="Invoice-<%= (invoice.invoiceNumber || invoice.id).replace(/[^a-zA-Z0-9_-]/g, '_') %>.pdf" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-200 shadow-2xs transition-all active:scale-98" title="Download PDF file">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            <span>Download</span>
+          </a>
+        </div>
+
+        <button type="button" onclick="UIManager.openWhatsApp('<%= waShareUrl %>')" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-98 cursor-pointer">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+          <span>Share Bill on WhatsApp</span>
+        </button>
+
+        <% if (parseFloat(invoice.pendingAmount) > 0) { %>
+          <a href="/receipts/new?customerId=<%= invoice.customerId %>&invoiceId=<%= invoice.id %>" class="w-full py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition-colors">
+            <span>💵 Record Received Payment</span>
+          </a>
+        <% } %>
+
+        <button type="button" onclick="openDeleteConfirmModal('/invoices/delete/<%= invoice.id %>', 'Invoice <%= invoice.invoiceNumber %>')" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs flex items-center justify-center gap-2 border border-rose-200 transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+          <span>Delete Invoice</span>
+        </button>
+      </div>
+
+      <!-- Dynamic UPI QR Scan & Pay Card (If Pending Amount > 0) -->
+      <% if (parseFloat(invoice.pendingAmount) > 0 && qrDataUrl) { %>
+        <div class="bg-white p-5 rounded-3xl shadow-xs border border-slate-100 text-center space-y-3">
+          <span class="text-xs font-bold text-slate-700 block">UPI Scan & Pay</span>
+          <div class="p-3 bg-slate-50 inline-block rounded-2xl border border-slate-200 shadow-inner">
+            <img src="<%= qrDataUrl %>" alt="Scan to Pay" class="w-48 h-48 mx-auto object-contain">
+          </div>
+          <div class="bg-brand-50 border border-brand-100 rounded-xl px-3 py-1.5">
+            <span class="text-[11px] text-brand-700 font-medium block">Balance Payable</span>
+            <span class="text-lg font-black text-brand-900"><%= CurrencyFormatter.format(invoice.pendingAmount) %></span>
+          </div>
+          <p class="text-[11px] text-slate-400">Supports GPay, PhonePe, Paytm, BHIM</p>
+        </div>
+      <% } %>
+
+    </div>
+
+  </div>
+
+</div>

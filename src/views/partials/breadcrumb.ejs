@@ -1,0 +1,123 @@
+<%
+  // Compute breadcrumb items if not on dashboard/root and not explicitly disabled
+  const isExcludedPath = !currentPath || currentPath === '/' || currentPath === '/dashboard' || currentPath.startsWith('/auth');
+  const shouldRender = !isExcludedPath && (typeof hideBreadcrumb === 'undefined' || !hideBreadcrumb);
+
+  let items = [];
+  if (shouldRender) {
+    if (typeof breadcrumbs !== 'undefined' && Array.isArray(breadcrumbs) && breadcrumbs.length > 0) {
+      items = breadcrumbs;
+    } else {
+      // Automatic smart breadcrumb generation from currentPath & title
+      items.push({ label: 'Home', url: '/dashboard' });
+
+      if (currentPath.startsWith('/invoices')) {
+        if (currentPath === '/invoices') {
+          items.push({ label: 'Invoices', url: null });
+        } else if (currentPath === '/invoices/new') {
+          items.push({ label: 'Invoices', url: '/invoices' });
+          items.push({ label: 'New Invoice', url: null });
+        } else if (currentPath.startsWith('/invoices/view/')) {
+          items.push({ label: 'Invoices', url: '/invoices' });
+          const invoiceTitle = typeof title !== 'undefined' && title ? title.replace(/^Invoice\s+/i, '').trim() : 'View Invoice';
+          items.push({ label: invoiceTitle, url: null });
+        } else {
+          items.push({ label: 'Invoices', url: '/invoices' });
+          items.push({ label: typeof title !== 'undefined' ? title : 'Invoice Details', url: null });
+        }
+      } else if (currentPath.startsWith('/products')) {
+        if (currentPath === '/products') {
+          items.push({ label: 'Products', url: null });
+        } else if (currentPath === '/products/new') {
+          items.push({ label: 'Products', url: '/products' });
+          items.push({ label: 'Add Product', url: null });
+        } else if (currentPath.startsWith('/products/edit/')) {
+          items.push({ label: 'Products', url: '/products' });
+          items.push({ label: 'Edit Product', url: null });
+        } else if (currentPath === '/products/check-available') {
+          items.push({ label: 'Products', url: '/products' });
+          items.push({ label: 'Check Availability', url: null });
+        } else if (currentPath === '/products/available-list') {
+          items.push({ label: 'Products', url: '/products' });
+          items.push({ label: 'Available Items', url: null });
+        } else {
+          items.push({ label: 'Products', url: '/products' });
+          items.push({ label: typeof title !== 'undefined' ? title : 'Details', url: null });
+        }
+      } else if (currentPath.startsWith('/customers')) {
+        if (currentPath === '/customers') {
+          items.push({ label: 'Customers', url: null });
+        } else if (currentPath === '/customers/new') {
+          items.push({ label: 'Customers', url: '/customers' });
+          items.push({ label: 'New Customer', url: null });
+        } else if (currentPath.startsWith('/customers/view/')) {
+          items.push({ label: 'Customers', url: '/customers' });
+          items.push({ label: typeof title !== 'undefined' ? title : 'Profile', url: null });
+        } else if (currentPath.startsWith('/customers/edit/')) {
+          items.push({ label: 'Customers', url: '/customers' });
+          items.push({ label: 'Edit Customer', url: null });
+        } else {
+          items.push({ label: 'Customers', url: '/customers' });
+          items.push({ label: typeof title !== 'undefined' ? title : 'Details', url: null });
+        }
+      } else if (currentPath.startsWith('/deliveries')) {
+        items.push({ label: 'Deliveries (PickUp)', url: null });
+      } else if (currentPath.startsWith('/returns')) {
+        items.push({ label: 'Returns', url: null });
+      } else if (currentPath.startsWith('/receipts')) {
+        items.push({ label: 'Invoices', url: '/invoices' });
+        items.push({ label: 'Receive Payment', url: null });
+      } else if (currentPath.startsWith('/expenses')) {
+        items.push({ label: 'Expenses', url: null });
+      } else if (currentPath.startsWith('/settings')) {
+        items.push({ label: 'Settings', url: null });
+      } else {
+        items.push({ label: typeof title !== 'undefined' ? title : 'Page', url: null });
+      }
+    }
+  }
+%>
+
+<% if (shouldRender && items.length > 1) { %>
+  <nav aria-label="Breadcrumb" class="mb-3 sm:mb-4 px-0.5">
+    <ol class="flex items-center gap-1.5 text-xs text-slate-500 overflow-x-auto whitespace-nowrap scrollbar-none py-0.5">
+      <% items.forEach((item, index) => { %>
+        <% const isLast = index === items.length - 1; %>
+        <% const isFirst = index === 0; %>
+
+        <% if (!isFirst) { %>
+          <!-- Chevron Separator -->
+          <li class="inline-flex items-center text-slate-300 shrink-0 select-none" aria-hidden="true">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </li>
+        <% } %>
+
+        <% if (isLast) { %>
+          <!-- Current Active Breadcrumb Item -->
+          <li class="inline-flex items-center" aria-current="page">
+            <span class="font-bold text-slate-800 max-w-[200px] sm:max-w-xs md:max-w-md truncate">
+              <%= item.label %>
+            </span>
+          </li>
+        <% } else { %>
+          <!-- Clickable Parent Link -->
+          <li class="inline-flex items-center">
+            <a 
+              href="<%= item.url || '#' %>" 
+              class="inline-flex items-center gap-1 text-slate-500 hover:text-brand-800 transition-colors font-medium hover:underline"
+            >
+              <% if (isFirst) { %>
+                <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-brand-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+              <% } %>
+              <span><%= item.label %></span>
+            </a>
+          </li>
+        <% } %>
+      <% }) %>
+    </ol>
+  </nav>
+<% } %>

@@ -1,0 +1,57 @@
+name: Automated Daily Supabase Backup
+
+on:
+  schedule:
+    # Runs every day at 18:30 UTC (12:00 AM IST)
+    - cron: '30 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    name: Backup Supabase PostgreSQL
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL Client Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client
+
+      - name: Dump Supabase Database (Schema + Data)
+        env:
+          PGPASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          mkdir -p backups
+          TIMESTAMP=$(date +'%Y-%m-%d_%H%M%S')
+          echo "Starting pg_dump for Supabase at $TIMESTAMP..."
+          pg_dump \
+            -h "${{ secrets.DB_HOST }}" \
+            -p "${{ secrets.DB_PORT }}" \
+            -U "${{ secrets.DB_USER }}" \
+            -d "${{ secrets.DB_NAME }}" \
+            -F c \
+            -b \
+            -v \
+            -f "backups/meldi-krupa-db-$TIMESTAMP.dump"
+          echo "Backup complete. File size:"
+          ls -lh backups/
+
+      - name: Store Backup in GitHub Artifacts (Retained for 30 Days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-database-backup-${{ github.run_id }}
+          path: backups/*.dump
+          retention-days: 30
+
+      - name: Upload Backup Copy to Cloudflare R2 (Permanent Archival)
+        if: ${{ secrets.R2_ACCESS_KEY_ID != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+        run: |
+          pip install awscli
+          ENDPOINT_URL="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 cp backups/ s3://${R2_BUCKET_NAME}/database-backups/ --recursive --endpoint-url $ENDPOINT_URL
+          echo "Uploaded to Cloudflare R2 /database-backups/ successfully!"

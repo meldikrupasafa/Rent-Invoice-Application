@@ -1,0 +1,15 @@
+<!-- Top Page Progress Loader Bar -->
+<div id="globalPageLoader" class="fixed top-0 left-0 right-0 h-1 bg-brand-800 z-50 transform -translate-x-full transition-transform duration-300 ease-out">
+  <div class="h-full bg-gold-400 w-1/3 animate-pulse"></div>
+</div>
+
+<!-- Fullscreen / Section Dimmer Spinner (hidden by default) -->
+<div id="globalSectionLoader" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex flex-col items-center justify-center hidden">
+  <div class="bg-white p-6 rounded-2xl shadow-xl flex flex-col items-center gap-3">
+    <svg class="animate-spin h-10 w-10 text-brand-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+    <p id="sectionLoaderMessage" class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Processing...</p>
+  </div>
+</div>

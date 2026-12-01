@@ -1,0 +1,215 @@
+<!-- Quick Add Product Modal (In-Page PWA Dialog) -->
+<div 
+  id="quickProductModal" 
+  class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden" 
+  onclick="if(event.target === this) closeQuickProductModal()"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="quickProductTitle"
+>
+  <div class="bg-white w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center font-bold text-sm">
+          📦
+        </div>
+        <h3 id="quickProductTitle" class="text-sm font-bold text-slate-800">Quick Add Product</h3>
+      </div>
+      <button 
+        type="button" 
+        onclick="closeQuickProductModal()" 
+        class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer transition-colors"
+        aria-label="Close modal"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Quick Add Form -->
+    <form id="quickProductForm" onsubmit="handleQuickProductSubmit(event)" class="space-y-3.5">
+      <div>
+        <label for="qpShortCode" class="block text-xs font-semibold text-slate-700 mb-1">Product Code / Name *</label>
+        <input 
+          type="text" 
+          id="qpShortCode" 
+          required 
+          placeholder="e.g. Royal Maroon Safa" 
+          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
+        >
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="qpRentPrice" class="block text-xs font-semibold text-slate-700 mb-1">Rent Price (₹) *</label>
+          <input 
+            type="number" 
+            step="0.01" 
+            min="0" 
+            id="qpRentPrice" 
+            required 
+            value="500" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
+          >
+        </div>
+        <div>
+          <label for="qpTotalStock" class="block text-xs font-semibold text-slate-700 mb-1">Total Stock (Qty) *</label>
+          <input 
+            type="number" 
+            min="1" 
+            id="qpTotalStock" 
+            required 
+            value="1" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
+          >
+        </div>
+      </div>
+
+      <div>
+        <label for="qpUnit" class="block text-xs font-semibold text-slate-700 mb-1">Unit</label>
+        <select id="qpUnit" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+          <option value="PCS" selected>PCS</option>
+          <option value="Unit">Unit</option>
+          <option value="MTR">MTR</option>
+          <option value="SET">SET</option>
+        </select>
+      </div>
+
+      <!-- In-Modal Error Alert -->
+      <div id="qpErrorBox" class="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-100 hidden"></div>
+
+      <!-- Action Buttons -->
+      <div class="flex gap-2 pt-2">
+        <button 
+          type="button" 
+          onclick="closeQuickProductModal()" 
+          class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer transition-colors"
+        >
+          Cancel
+        </button>
+        <button 
+          type="submit" 
+          id="qpSubmitBtn" 
+          class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md cursor-pointer transition-all active:scale-98"
+        >
+          Save Product
+        </button>
+      </div>
+
+      <!-- Redirect Option if full options required -->
+      <div class="pt-2 text-center border-t border-slate-100">
+        <span class="text-[11px] text-slate-400">Need multiple photos & category tags?</span>
+        <a href="/products/new" class="text-[11px] font-bold text-brand-800 hover:underline ml-1">Redirect to Full Form</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openQuickProductModal() {
+    const modal = document.getElementById('quickProductModal');
+    if (!modal) return;
+    const errBox = document.getElementById('qpErrorBox');
+    if (errBox) {
+      errBox.classList.add('hidden');
+      errBox.innerText = '';
+    }
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+      const input = document.getElementById('qpShortCode');
+      if (input) input.focus();
+    }, 100);
+  }
+
+  function closeQuickProductModal() {
+    const modal = document.getElementById('quickProductModal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  async function handleQuickProductSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('qpSubmitBtn');
+    const errBox = document.getElementById('qpErrorBox');
+    if (errBox) {
+      errBox.classList.add('hidden');
+      errBox.innerText = '';
+    }
+
+    const shortCode = document.getElementById('qpShortCode').value.trim();
+    const rentPrice = parseFloat(document.getElementById('qpRentPrice').value) || 0;
+    const totalStock = parseInt(document.getElementById('qpTotalStock').value, 10) || 1;
+    const unit = document.getElementById('qpUnit').value || 'PCS';
+
+    if (!shortCode) {
+      if (errBox) {
+        errBox.innerText = 'Product Code / Name is required.';
+        errBox.classList.remove('hidden');
+      }
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+    }
+
+    try {
+      const res = await fetch('/products/new', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+          shortCode,
+          title: shortCode,
+          rentPrice,
+          totalStock,
+          unit
+        })
+      });
+
+      const result = await res.json();
+      if (!res.ok || !result.success) {
+        throw new Error(result.message || 'Failed to save product');
+      }
+
+      const prod = result.data.product || result.data;
+      const select = document.getElementById('modalProductId');
+      if (select) {
+        const opt = document.createElement('option');
+        opt.value = prod.id;
+        opt.dataset.shortcode = prod.shortCode;
+        opt.dataset.title = prod.title || prod.shortCode;
+        opt.dataset.rate = prod.rentPrice;
+        opt.dataset.photo = '/assets/logo.jpg';
+        opt.dataset.totalstock = prod.totalStock;
+        opt.textContent = `${prod.shortCode} (₹${prod.rentPrice})`;
+        opt.selected = true;
+        select.appendChild(opt);
+        select.value = prod.id;
+        if (typeof handleModalProductChange === 'function') {
+          handleModalProductChange(select);
+        }
+      }
+
+      closeQuickProductModal();
+      if (typeof UIManager !== 'undefined') {
+        UIManager.showToast(`Product "${prod.shortCode}" created & selected!`, 'success');
+      }
+      const form = document.getElementById('quickProductForm');
+      if (form) form.reset();
+    } catch (err) {
+      if (errBox) {
+        errBox.innerText = err.message || 'Failed to create product';
+        errBox.classList.remove('hidden');
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = 'Save Product';
+      }
+    }
+  }
+</script>

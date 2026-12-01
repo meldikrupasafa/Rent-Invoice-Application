@@ -1,0 +1,8 @@
+node_modules/
+public/uploads/
+public/icons/
+public/css/app.css
+dist/
+package-lock.json
+assets/
+.git/

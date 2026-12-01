@@ -1,0 +1,743 @@
+<div class="space-y-4">
+  <form id="rentInvoiceForm" action="/invoices/new" method="POST" onsubmit="return handleInvoiceSubmit(event)">
+    
+    <!-- Responsive 2-Column Split: Form on Left, Sticky Summary on Right on Desktop -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      
+      <!-- Left Column: Bill Info, Customer Selector, Items (col-span-2) -->
+      <div class="lg:col-span-2 space-y-4">
+        
+        <!-- Bill Details Card -->
+        <div class="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-4 max-w-full overflow-hidden">
+          <!-- Top Series & Bill Number Row (Exact Replica from Video) -->
+          <div class="grid grid-cols-12 gap-2 pb-3 border-b border-slate-100 max-w-full">
+            <div class="col-span-3 min-w-0">
+              <label class="block text-[10px] sm:text-[11px] font-bold text-slate-500 mb-1 truncate">Series</label>
+              <input type="text" value="<%= series %>" readonly class="w-full min-w-0 px-1 sm:px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-black text-slate-700 text-center">
+            </div>
+            <div class="col-span-3 min-w-0">
+              <label class="block text-[10px] sm:text-[11px] font-bold text-slate-500 mb-1 truncate">BillNo#</label>
+              <input type="text" value="<%= billNo %>" readonly class="w-full min-w-0 px-1 sm:px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-black text-slate-700 text-center">
+            </div>
+            <div class="col-span-6 min-w-0">
+              <label class="block text-[10px] sm:text-[11px] font-bold text-slate-500 mb-1 truncate">Entry Date</label>
+              <input type="text" value="<%= currentDateTime %>" readonly class="w-full min-w-0 px-1 sm:px-2 py-2 bg-slate-100 border border-slate-200 rounded-xl text-[10px] sm:text-[11px] font-bold text-slate-600 text-center truncate">
+            </div>
+          </div>
+
+          <!-- Customer Selector & Add New Customer Button -->
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Name *</label>
+            <div class="flex gap-2 min-w-0">
+              <select id="customerIdSelect" name="customerId" required class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+                <option value="">Select Customer or Add New by Plus click</option>
+                <% customers.forEach(c => { %>
+                  <option value="<%= c.id %>"><%= c.fullName %> - <%= c.mobilePrimary %> (<%= c.billingAddress || 'botad' %>)</option>
+                <% }) %>
+              </select>
+              <button 
+                type="button" 
+                onclick="openQuickCustomerModal()" 
+                class="w-10 h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 border border-slate-200 cursor-pointer active:scale-95 transition-all" 
+                title="Quick Add Customer"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Notes / Event Description -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Wedding / Event Notes</label>
+            <input type="text" name="notes" placeholder="e.g. Wedding Groom Safa set, Haldi function ceremony" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-hidden">
+          </div>
+        </div>
+
+        <!-- Booked Line Items Card -->
+        <div class="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-4 max-w-full overflow-hidden">
+          <!-- "+ Add Items" Button Bar -->
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <button 
+              type="button" 
+              onclick="openAddItemModal()" 
+              class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+              <span>Add Safa Items</span>
+            </button>
+
+            <button type="button" onclick="alert('Barcode / QR Scanner ready for camera stream!')" class="p-2.5 bg-slate-100 text-slate-600 rounded-xl border border-slate-200 hover:bg-slate-200" title="Scan Barcode">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+            </button>
+          </div>
+
+          <!-- Added Line Items Container -->
+          <div id="itemsContainer" class="space-y-2.5 pt-1">
+            <p id="noItemsPlaceholder" class="text-xs text-slate-400 text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+              No items added yet. Click "+ Add Safa Items" to select wedding attires.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Sticky Calculations & Financials Card (col-span-1) -->
+      <div class="lg:col-span-1 space-y-4 lg:sticky lg:top-24 max-w-full overflow-hidden">
+        <div class="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-4 max-w-full overflow-hidden">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider pb-2 border-b border-slate-100">
+            Payment & Total Due
+          </h3>
+
+          <!-- Sub Total -->
+          <div class="flex items-center justify-between text-sm py-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-700">Sub Total</span>
+              <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md"><span id="itemsCountDisplay">0</span> items</span>
+            </div>
+            <span id="subTotalDisplay" class="font-black text-slate-800 text-lg">₹ 0.00</span>
+          </div>
+
+          <!-- Discount Row (Integrated Input Group) -->
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs font-semibold text-slate-600 shrink-0">Discount</span>
+            <div class="flex items-center flex-1 max-w-[210px] justify-end">
+              <div class="flex w-full rounded-xl border border-slate-200 bg-slate-50 overflow-hidden focus-within:ring-1 focus-within:ring-brand-800 focus-within:border-brand-800">
+                <select 
+                  id="discountTypeSelect" 
+                  name="discountType" 
+                  class="bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 border-r border-slate-200 outline-hidden cursor-pointer hover:bg-slate-200 transition-colors shrink-0"
+                >
+                  <option value="fixed">₹</option>
+                  <option value="percentage">%</option>
+                </select>
+                <input 
+                  type="number" 
+                  step="0.01" 
+                  min="0"
+                  id="discountValueInput" 
+                  name="discountValue" 
+                  value="0" 
+                  placeholder="0.00" 
+                  onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
+                  oninput="if(this.value < 0) this.value = 0;"
+                  class="w-full px-3 py-2 bg-transparent text-xs font-bold text-right text-slate-800 outline-hidden"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Advance Payment Row with Mode -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="shrink-0">
+              <span class="text-xs font-semibold text-slate-600 block leading-tight">Advance</span>
+              <select name="paymentMode" id="paymentModeSelect" class="text-[10px] font-bold text-slate-500 bg-transparent border-0 p-0 cursor-pointer hover:text-slate-700">
+                <option value="CASH IN HAND">CASH IN HAND</option>
+                <option value="BANK AC">BANK AC</option>
+                <option value="UPI">UPI</option>
+                <option value="RAZORPAY">RAZORPAY</option>
+              </select>
+            </div>
+            <div class="flex items-center flex-1 max-w-[210px] justify-end">
+              <input 
+                type="number" 
+                step="0.01" 
+                min="0"
+                id="advanceAmountInput" 
+                name="advanceAmount" 
+                value="0" 
+                placeholder="0.00" 
+                onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
+                oninput="if(this.value < 0) this.value = 0;"
+                class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-right text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
+              >
+            </div>
+          </div>
+
+          <!-- Pending Amount Display -->
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600 pt-2 border-t border-slate-100">
+            <span>Pending Balance</span>
+            <span id="pendingAmtDisplay" class="font-black text-rose-600 text-sm">₹ 0.00</span>
+          </div>
+
+          <!-- Deposit (Received vs Pending) -->
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">Security Deposit</span>
+              <input 
+                type="number" 
+                min="0"
+                id="depositAmountInput" 
+                name="depositAmount" 
+                value="0" 
+                placeholder="0.00" 
+                onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
+                oninput="if(this.value < 0) this.value = 0;"
+                class="w-24 px-2.5 py-1 bg-white border border-slate-200 rounded-xl text-xs font-bold text-right text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
+              >
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-200/60">
+              <div class="flex items-center gap-1.5">
+                <span>Received:</span>
+                <input 
+                  type="number" 
+                  min="0" 
+                  id="depositReceivedInput" 
+                  name="depositReceived" 
+                  value="0" 
+                  onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();" 
+                  oninput="if(this.value < 0) this.value = 0;" 
+                  class="w-16 px-1.5 py-0.5 border border-slate-200 rounded-lg bg-white font-bold text-right text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
+                >
+              </div>
+              <div>Pending: <span id="depositPendingDisplay" class="font-bold text-slate-700">0.00</span></div>
+            </div>
+          </div>
+
+          <!-- Net Due (Pending + Deposit) -->
+          <div class="flex items-center justify-between text-sm font-bold text-slate-800 pt-2 border-t border-slate-100">
+            <span>Net Payable Now</span>
+            <span id="netDueDisplay" class="text-xl font-black text-brand-900">₹ 0.00</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex gap-3 pt-2">
+            <a href="/invoices" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs text-center transition-all">
+              Cancel
+            </a>
+            <button 
+              type="submit" 
+              id="saveInvoiceBtn" 
+              class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs text-center transition-all shadow-md active:scale-98 flex items-center justify-center gap-1.5"
+            >
+              <span>Save Invoice</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Hidden serialized items payload -->
+    <input type="hidden" name="items" id="serializedItemsInput" value="[]">
+  </form>
+</div>
+
+<!-- "Add Item to Add" Modal (Exact Replica from Reference Video) -->
+<div id="addItemModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden" onclick="if(event.target === this) closeAddItemModal()">
+  <div class="bg-white w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+      <h3 class="text-sm font-bold text-slate-800">Add Item to Add</h3>
+      <button type="button" onclick="closeAddItemModal()" class="text-slate-400 hover:text-slate-600 p-1">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Product Picker -->
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">Products</label>
+      <div class="flex gap-2 items-center">
+        <select id="modalProductId" onchange="handleModalProductChange(this)" class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+          <option value="">Select Product or Add New</option>
+          <% products.forEach(p => { %>
+            <option value="<%= p.id %>" data-shortcode="<%= p.shortCode %>" data-title="<%= p.title %>" data-rate="<%= p.rentPrice %>" data-photo="<%= p.photoUrls && p.photoUrls[0] ? p.photoUrls[0] : '/assets/logo.jpg' %>" data-totalstock="<%= p.totalStock %>">
+              <%= p.shortCode %> - <%= p.title || 'Safa' %> (₹<%= p.rentPrice %>)
+            </option>
+          <% }) %>
+        </select>
+        <button 
+          type="button" 
+          onclick="openQuickProductModal()" 
+          class="w-10 h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 border border-slate-200 cursor-pointer active:scale-95 transition-all" 
+          title="Quick Add Product"
+        >
+          +
+        </button>
+      </div>
+    </div>
+
+    <!-- Product Image Preview -->
+    <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+      <img id="modalItemPhoto" src="/assets/logo.jpg" alt="Preview" class="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0">
+      <div class="flex-1 min-w-0">
+        <span id="modalItemCode" class="text-xs font-bold text-slate-800 block">Select a product</span>
+        <span id="modalItemStock" class="text-[10px] text-slate-500">Available Stock: --</span>
+      </div>
+    </div>
+
+    <!-- Delivery / From Date Time -->
+    <div>
+      <label class="block text-[11px] font-bold text-slate-600 mb-1">Delivery / From Date & Time</label>
+      <input type="datetime-local" id="modalDeliveryDate" onchange="handleModalDeliveryDateChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+    </div>
+
+    <!-- Return / To Date Time -->
+    <div>
+      <label class="block text-[11px] font-bold text-slate-600 mb-1">Return / To Date & Time</label>
+      <input type="datetime-local" id="modalReturnDate" onchange="handleModalReturnDateChange()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
+      <span id="modalDateWarning" class="text-[9px] font-bold text-rose-500 hidden block mt-0.5">⚠️ Return date & time must be after delivery date & time!</span>
+    </div>
+
+    <!-- Description -->
+    <div>
+      <label class="block text-[11px] font-bold text-slate-600 mb-1">Description</label>
+      <input type="text" id="modalDescription" placeholder="Optional notes for this piece..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+    </div>
+
+    <!-- Qty, Rate & Total (3 Columns) -->
+    <div class="grid grid-cols-3 gap-2">
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Qty</label>
+        <input 
+          type="number" 
+          id="modalQuantity" 
+          value="1" 
+          min="1" 
+          onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
+          oninput="handleModalQtyInput(this);" 
+          class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-center"
+        >
+        <span id="modalQtyWarning" class="text-[9px] font-bold text-rose-500 hidden block mt-0.5"></span>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Rate</label>
+        <input 
+          type="number" 
+          step="0.01" 
+          min="0"
+          id="modalRate" 
+          value="0" 
+          onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
+          oninput="if(this.value < 0) this.value = 0; calculateModalTotal();" 
+          class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-center"
+        >
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Total</label>
+        <input type="text" id="modalTotal" value="₹ 0.00" readonly class="w-full px-2 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-black text-slate-800 text-center">
+      </div>
+    </div>
+
+    <!-- Modal Actions -->
+    <div class="flex gap-2 pt-2">
+      <button type="button" onclick="closeAddItemModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">
+        Cancel
+      </button>
+      <button type="button" onclick="addModalItemToInvoice()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md">
+        Add Item
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let calc;
+  let modalAvailableStock = null;
+  let checkAvailDebounce = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    calc = new InvoiceCalculator();
+    window.calc = calc;
+  });
+
+  function openAddItemModal() {
+    document.getElementById('addItemModal').classList.remove('hidden');
+    const select = document.getElementById('modalProductId');
+
+    // Auto-fill default delivery and return dates if not set
+    const dInput = document.getElementById('modalDeliveryDate');
+    const rInput = document.getElementById('modalReturnDate');
+    if (dInput && !dInput.value) {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      dInput.value = now.toISOString().slice(0, 16);
+    }
+    if (rInput && !rInput.value) {
+      const nextDay = new Date();
+      nextDay.setDate(nextDay.getDate() + 1);
+      nextDay.setMinutes(nextDay.getMinutes() - nextDay.getTimezoneOffset());
+      rInput.value = nextDay.toISOString().slice(0, 16);
+    }
+    if (dInput?.value && rInput) {
+      rInput.min = dInput.value;
+    }
+
+    validateModalDates();
+
+    if (select && select.value === '' && select.options.length > 1) {
+      select.selectedIndex = 1;
+      handleModalProductChange(select);
+    } else {
+      checkModalAvailability();
+    }
+  }
+
+  function handleModalDeliveryDateChange() {
+    const dInput = document.getElementById('modalDeliveryDate');
+    const rInput = document.getElementById('modalReturnDate');
+    if (dInput?.value) {
+      if (rInput) {
+        rInput.min = dInput.value;
+        if (!rInput.value || new Date(rInput.value) <= new Date(dInput.value)) {
+          const nextDay = new Date(new Date(dInput.value).getTime() + 24 * 60 * 60 * 1000);
+          nextDay.setMinutes(nextDay.getMinutes() - nextDay.getTimezoneOffset());
+          rInput.value = nextDay.toISOString().slice(0, 16);
+        }
+      }
+    }
+    validateModalDates();
+    checkModalAvailability();
+  }
+
+  function handleModalReturnDateChange() {
+    validateModalDates();
+    checkModalAvailability();
+  }
+
+  function validateModalDates() {
+    const dVal = document.getElementById('modalDeliveryDate')?.value;
+    const rVal = document.getElementById('modalReturnDate')?.value;
+    const warningEl = document.getElementById('modalDateWarning');
+    const rInput = document.getElementById('modalReturnDate');
+    const stockEl = document.getElementById('modalItemStock');
+
+    if (dVal && rVal) {
+      const d = new Date(dVal);
+      const r = new Date(rVal);
+      if (r <= d) {
+        if (warningEl) {
+          warningEl.innerText = '⚠️ Return date & time must be after delivery date & time!';
+          warningEl.classList.remove('hidden');
+        }
+        if (stockEl) {
+          stockEl.innerHTML = '<span class="text-rose-600 font-bold">⚠️ Return date must be after delivery date!</span>';
+        }
+        rInput?.classList.add('border-rose-400', 'bg-rose-50');
+        rInput?.classList.remove('bg-slate-50', 'border-slate-200');
+        modalAvailableStock = 0;
+        return false;
+      }
+    }
+    if (warningEl) warningEl.classList.add('hidden');
+    rInput?.classList.remove('border-rose-400', 'bg-rose-50');
+    rInput?.classList.add('bg-slate-50', 'border-slate-200');
+    return true;
+  }
+
+  function closeAddItemModal() {
+    document.getElementById('addItemModal').classList.add('hidden');
+  }
+
+  function handleModalProductChange(select) {
+    const selected = select.options[select.selectedIndex];
+    if (!selected || !selected.value) {
+      document.getElementById('modalItemPhoto').src = '/assets/logo.jpg';
+      document.getElementById('modalItemCode').innerText = 'Select a product';
+      document.getElementById('modalRate').value = 0;
+      modalAvailableStock = null;
+      document.getElementById('modalItemStock').innerText = 'Available Stock: --';
+      calculateModalTotal();
+      return;
+    }
+
+    document.getElementById('modalItemCode').innerText = selected.dataset.shortcode + ' - ' + selected.dataset.title;
+    document.getElementById('modalItemPhoto').src = selected.dataset.photo || '/assets/logo.jpg';
+    document.getElementById('modalRate').value = parseFloat(selected.dataset.rate) || 0;
+    calculateModalTotal();
+    checkModalAvailability();
+  }
+
+  async function checkModalAvailability() {
+    const select = document.getElementById('modalProductId');
+    const selected = select?.options[select.selectedIndex];
+    const stockEl = document.getElementById('modalItemStock');
+    const warningEl = document.getElementById('modalQtyWarning');
+
+    if (!selected || !selected.value) {
+      modalAvailableStock = null;
+      if (stockEl) stockEl.innerHTML = '<span class="text-slate-400">Available Stock: --</span>';
+      if (warningEl) warningEl.classList.add('hidden');
+      return;
+    }
+
+    if (!validateModalDates()) {
+      return;
+    }
+
+    const productId = selected.value;
+    const dDate = document.getElementById('modalDeliveryDate')?.value || '';
+    const rDate = document.getElementById('modalReturnDate')?.value || '';
+    const totalStock = parseInt(selected.dataset.totalstock, 10) || 0;
+
+    if (!dDate || !rDate) {
+      modalAvailableStock = totalStock;
+      if (stockEl) {
+        stockEl.innerHTML = `<span class="text-slate-600 font-semibold">Total Stock: ${totalStock}</span>`;
+      }
+      validateQtyAgainstStock();
+      return;
+    }
+
+    if (stockEl) {
+      stockEl.innerHTML = '<span class="text-slate-400 animate-pulse">Checking stock...</span>';
+    }
+
+    clearTimeout(checkAvailDebounce);
+    checkAvailDebounce = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/availability?productId=${encodeURIComponent(productId)}&deliveryDate=${encodeURIComponent(dDate)}&returnDate=${encodeURIComponent(rDate)}&quantity=1`);
+        if (res.ok) {
+          const json = await res.json();
+          const data = json.data || json;
+          modalAvailableStock = typeof data.availableQty === 'number' ? data.availableQty : totalStock;
+          
+          if (stockEl) {
+            if (modalAvailableStock > 0) {
+              stockEl.innerHTML = `<span class="text-emerald-700 font-bold">✓ ${modalAvailableStock} Available for dates (Total: ${data.totalStock})</span>`;
+            } else {
+              stockEl.innerHTML = `<span class="text-rose-600 font-bold">⚠️ Out of Stock (0 available for dates, Total: ${data.totalStock})</span>`;
+            }
+          }
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          modalAvailableStock = 0;
+          if (stockEl) stockEl.innerHTML = `<span class="text-rose-600 font-bold">⚠️ ${errData.message || 'Date or stock error'}</span>`;
+        }
+      } catch (e) {
+        modalAvailableStock = totalStock;
+        if (stockEl) stockEl.innerHTML = `<span class="text-slate-600 font-semibold">Total Stock: ${totalStock}</span>`;
+      }
+      validateQtyAgainstStock();
+    }, 200);
+  }
+
+  function handleModalQtyInput(input) {
+    if (input.value < 1 && input.value !== '') input.value = 1;
+    calculateModalTotal();
+    validateQtyAgainstStock();
+  }
+
+  function validateQtyAgainstStock() {
+    const qtyInput = document.getElementById('modalQuantity');
+    const warningEl = document.getElementById('modalQtyWarning');
+    const qty = parseInt(qtyInput?.value, 10) || 1;
+
+    if (modalAvailableStock !== null && modalAvailableStock >= 0 && qty > modalAvailableStock) {
+      if (warningEl) {
+        warningEl.innerText = `Only ${modalAvailableStock} available for selected dates!`;
+        warningEl.classList.remove('hidden');
+      }
+      qtyInput?.classList.add('border-rose-400', 'bg-rose-50');
+      qtyInput?.classList.remove('bg-slate-50', 'border-slate-200');
+    } else {
+      if (warningEl) warningEl.classList.add('hidden');
+      qtyInput?.classList.remove('border-rose-400', 'bg-rose-50');
+      qtyInput?.classList.add('bg-slate-50', 'border-slate-200');
+    }
+  }
+
+  function calculateModalTotal() {
+    const qtyInput = document.getElementById('modalQuantity');
+    const rateInput = document.getElementById('modalRate');
+
+    let qty = parseInt(qtyInput?.value) || 1;
+    let rate = parseFloat(rateInput?.value) || 0;
+
+    if (qty < 1) {
+      qty = 1;
+      if (qtyInput) qtyInput.value = 1;
+    }
+    if (rate < 0) {
+      rate = 0;
+      if (rateInput) rateInput.value = 0;
+    }
+
+    const total = qty * rate;
+    const totalEl = document.getElementById('modalTotal');
+    if (totalEl) {
+      totalEl.value = '₹ ' + total.toFixed(2);
+    }
+  }
+
+  function addModalItemToInvoice() {
+    const select = document.getElementById('modalProductId');
+    const selected = select?.options[select.selectedIndex];
+
+    if (!selected || !selected.value) {
+      if (typeof UIManager !== 'undefined') {
+        UIManager.showToast('Please select a product first!', 'warning');
+      } else {
+        alert('Please select a product first!');
+      }
+      return;
+    }
+
+    const dVal = document.getElementById('modalDeliveryDate')?.value;
+    const rVal = document.getElementById('modalReturnDate')?.value;
+
+    if (!dVal || !rVal) {
+      const msg = 'Please specify both delivery and return dates!';
+      if (typeof UIManager !== 'undefined') UIManager.showToast(msg, 'warning');
+      else alert(msg);
+      return;
+    }
+
+    if (new Date(rVal) <= new Date(dVal)) {
+      const msg = 'Return date & time must be after delivery date & time!';
+      if (typeof UIManager !== 'undefined') UIManager.showToast(msg, 'error');
+      else alert(msg);
+      return;
+    }
+
+    const qty = Math.max(1, parseInt(document.getElementById('modalQuantity')?.value) || 1);
+    const rate = Math.max(0, parseFloat(document.getElementById('modalRate')?.value) || 0);
+
+    // Prevent adding if stock is insufficient
+    if (modalAvailableStock !== null && qty > modalAvailableStock) {
+      const msg = `Item ${selected.dataset.shortcode} only has ${modalAvailableStock} available for the selected dates!`;
+      if (typeof UIManager !== 'undefined') {
+        UIManager.showToast(msg, 'error');
+      } else {
+        alert(msg);
+      }
+      return;
+    }
+
+    const item = {
+      productId: selected.value,
+      productCodeSnapshot: selected.dataset.shortcode,
+      productNameSnapshot: selected.dataset.title,
+      photoSnapshot: selected.dataset.photo || '/assets/logo.jpg',
+      deliveryDateTime: dVal,
+      returnDateTime: rVal,
+      description: document.getElementById('modalDescription')?.value || '',
+      quantity: qty,
+      rate: rate
+    };
+
+    if (window.calc) {
+      window.calc.addItem(item);
+    }
+    closeAddItemModal();
+    if (typeof UIManager !== 'undefined') {
+      UIManager.showToast(`Added ${item.productCodeSnapshot} (${qty}x) to invoice!`, 'success');
+    }
+  }
+
+  async function handleInvoiceSubmit(e) {
+    e.preventDefault();
+
+    if (!window.calc || window.calc.items.length === 0) {
+      if (typeof UIManager !== 'undefined') {
+        UIManager.showToast('Please add at least one safa item to the invoice!', 'warning');
+      } else {
+        alert('Please add at least one safa item to the invoice!');
+      }
+      return false;
+    }
+
+    for (const item of window.calc.items) {
+      if (!item.deliveryDateTime || !item.returnDateTime) {
+        const msg = `Item "${item.productCodeSnapshot}": Delivery and return dates are required!`;
+        if (typeof UIManager !== 'undefined') UIManager.showToast(msg, 'error');
+        else alert(msg);
+        return false;
+      }
+      if (new Date(item.returnDateTime) <= new Date(item.deliveryDateTime)) {
+        const msg = `Item "${item.productCodeSnapshot}": Return date must be after delivery date!`;
+        if (typeof UIManager !== 'undefined') UIManager.showToast(msg, 'error');
+        else alert(msg);
+        return false;
+      }
+    }
+
+    const customerId = document.getElementById('customerIdSelect')?.value;
+    if (!customerId) {
+      if (typeof UIManager !== 'undefined') {
+        UIManager.showToast('Please select a customer first!', 'warning');
+      } else {
+        alert('Please select a customer first!');
+      }
+      return false;
+    }
+
+    const discountVal = parseFloat(document.getElementById('discountValueInput')?.value) || 0;
+    const advanceVal = parseFloat(document.getElementById('advanceAmountInput')?.value) || 0;
+    const depositVal = parseFloat(document.getElementById('depositAmountInput')?.value) || 0;
+    const depositRec = parseFloat(document.getElementById('depositReceivedInput')?.value) || 0;
+
+    if (discountVal < 0 || advanceVal < 0 || depositVal < 0 || depositRec < 0) {
+      if (typeof UIManager !== 'undefined') {
+        UIManager.showToast('Values cannot be negative!', 'error');
+      } else {
+        alert('Values cannot be negative!');
+      }
+      return false;
+    }
+
+    const form = document.getElementById('rentInvoiceForm');
+    const submitBtn = document.getElementById('saveInvoiceBtn');
+    const originalBtnContent = submitBtn ? submitBtn.innerHTML : 'Save Invoice';
+
+    if (typeof UIManager !== 'undefined') {
+      UIManager.setButtonLoading(submitBtn, 'Saving...');
+    } else if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Saving...';
+    }
+
+    try {
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+      payload.items = window.calc.items;
+
+      const response = await fetch('/invoices/new', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok && (data.success || data.data?.redirectUrl || data.redirectUrl)) {
+        if (typeof UIManager !== 'undefined') {
+          UIManager.showToast('Saved Successfully', 'success');
+        }
+        const dest = data.redirectUrl || data.data?.redirectUrl || '/invoices';
+        window.location.href = dest;
+      } else {
+        // Stock error or validation error: stay right on the page and show toast!
+        const errMsg = data.message || 'Failed to save invoice. Please check item stock.';
+        if (typeof UIManager !== 'undefined') {
+          UIManager.showToast(errMsg, 'error');
+        } else {
+          alert(errMsg);
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnContent;
+        }
+      }
+    } catch (err) {
+      console.error('Invoice submit error:', err);
+      if (typeof UIManager !== 'undefined') {
+        UIManager.showToast('Network error while saving invoice. Please try again.', 'error');
+      } else {
+        alert('Network error while saving invoice.');
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnContent;
+      }
+    }
+
+    return false;
+  }
+</script>
+
+<!-- Quick Add Customer & Product In-Page Modals -->
+<%- include('../../partials/quick-customer-modal') %>
+<%- include('../../partials/quick-product-modal') %>

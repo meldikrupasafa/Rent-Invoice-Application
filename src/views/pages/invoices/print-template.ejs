@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+  <base href="http://127.0.0.1:<%= process.env.PORT || 3000 %>/">
+  <title>Invoice <%= invoice.invoiceNumber %></title>
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #000000;
+      font-size: 11px;
+      line-height: 1.35;
+      -webkit-text-size-adjust: 100%;
+    }
+    .invoice-sheet {
+      width: 760px;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 12px;
+      box-sizing: border-box;
+      background: #ffffff;
+      transform-origin: top left;
+      transition: transform 0.15s ease-out;
+    }
+    .header-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    .header-table td {
+      vertical-align: top;
+    }
+    .business-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .business-meta {
+      font-size: 10px;
+      color: #333333;
+      line-height: 1.4;
+    }
+    .logo-img {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #d4af37;
+    }
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+    .info-table td {
+      vertical-align: top;
+      padding: 3px 0;
+    }
+    .meta-box {
+      border: 1px solid #000000;
+      padding: 6px 10px;
+      width: 200px;
+    }
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0px;
+      table-layout: fixed;
+    }
+    .items-table th, .items-table td {
+      border: 1px solid #000000;
+      padding: 5px 6px;
+      text-align: left;
+      word-break: break-word;
+    }
+    .items-table th {
+      background-color: #ffffff;
+      font-weight: 800;
+      font-size: 10px;
+      text-align: center;
+    }
+    .items-table td {
+      font-size: 10px;
+    }
+    .item-photo {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto;
+    }
+    .totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      table-layout: fixed;
+    }
+    .totals-table td {
+      border: 1px solid #000000;
+      padding: 4px 8px;
+      font-size: 10px;
+      word-break: break-word;
+    }
+    .terms-text {
+      font-size: 9px;
+      font-weight: 600;
+      margin-top: 25px;
+      margin-bottom: 30px;
+    }
+    .signature-row {
+      width: 100%;
+      margin-top: 40px;
+    }
+    .footer-note {
+      font-size: 8.5px;
+      color: #444444;
+      border-top: 1px solid #000000;
+      padding-top: 6px;
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media print {
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+      .invoice-sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Printable / Scalable Document Sheet Container -->
+  <div id="invoiceSheet" class="invoice-sheet">
+
+    <!-- Top Header Table (Meldi Krupa Safa Branding) -->
+    <table class="header-table">
+      <tr>
+        <td style="width: 75%;">
+          <div class="business-title"><%= business.businessName %></div>
+          <div class="business-meta">
+            <%= business.address %>, <%= business.city %>, <%= business.state %>, <%= business.country %>, IN, <%= business.pincode %><br>
+            Mo: <%= business.phonePrimary %><% if (business.email) { %> • Email: <%= business.email %><% } %>
+          </div>
+        </td>
+        <td style="width: 25%; text-align: right;">
+          <img src="<%= typeof logoDataUri !== 'undefined' && logoDataUri ? logoDataUri : '/assets/logo.jpg' %>" alt="Logo" class="logo-img">
+        </td>
+      </tr>
+    </table>
+
+    <!-- Customer Info & Invoice Box -->
+    <table class="info-table">
+      <tr>
+        <td style="width: 60%;">
+          <strong>To, <%= invoice.customer ? invoice.customer.fullName.toUpperCase() : 'WALK-IN CUSTOMER' %></strong><br>
+          Mobile: <%= invoice.customer ? invoice.customer.mobilePrimary : '' %><% if(invoice.customer && invoice.customer.mobileSecondary){ %>, <%= invoice.customer.mobileSecondary %><% } %><br>
+          Address: <%= invoice.customer && invoice.customer.billingAddress ? invoice.customer.billingAddress : 'botad' %><br>
+          Delivery: <%= invoice.customer && invoice.customer.shippingAddress ? invoice.customer.shippingAddress : (invoice.customer?.billingAddress || 'botad') %>
+        </td>
+        <td style="width: 40%; text-align: right;">
+          <div class="meta-box" style="margin-left: auto; text-align: left;">
+            <div style="font-size: 13px; font-weight: 900; margin-bottom: 4px;"><%= invoice.invoiceNumber %></div>
+            <div>Date: <%= DateFormatter.toDisplayDate(invoice.entryDate) %></div>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Items Table (Exact Columns from RentInvoice.pdf) -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width: 4%;">SR</th>
+          <th style="width: 14%;">PRODUCT</th>
+          <th style="width: 12%;">PHOTO</th>
+          <th style="width: 22%;">DESCRIPTION</th>
+          <th style="width: 18%;">DELIVERY DATE</th>
+          <th style="width: 14%;">RETURN</th>
+          <th style="width: 4%; text-align: right;">QTY</th>
+          <th style="width: 6%; text-align: right;">RATE</th>
+          <th style="width: 6%; text-align: right;">TOTAL</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% invoice.items.forEach((item, index) => { %>
+          <tr>
+            <td style="text-align: center;"><%= index + 1 %></td>
+            <td style="font-weight: bold;"><%= item.productCodeSnapshot %></td>
+            <td>
+              <img src="<%= item.photoSnapshot || '/assets/logo.jpg' %>" alt="item" class="item-photo">
+            </td>
+            <td><%= item.description || '' %></td>
+            <td><%= DateFormatter.toDisplayDateTime(item.deliveryDateTime) %></td>
+            <td><%= DateFormatter.toDisplayDateTime(item.returnDateTime) %></td>
+            <td style="text-align: right;"><%= item.quantity %></td>
+            <td style="text-align: right;"><%= parseFloat(item.rate).toFixed(2) %></td>
+            <td style="text-align: right; font-weight: bold;"><%= parseFloat(item.totalAmount).toFixed(2) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <!-- Totals Section (Exact Match from RentInvoice.pdf) -->
+    <table class="totals-table">
+      <tr>
+        <td rowspan="4" style="width: 50%; vertical-align: bottom; font-weight: bold;">
+          Received Amt: <%= Math.round(invoice.advanceAmount) %>
+        </td>
+        <td style="width: 32%; text-align: right; font-weight: bold;">TOTAL</td>
+        <td style="width: 8%; text-align: right;"><%= invoice.items.reduce((s, i) => s + (i.quantity || 1), 0).toFixed(2) %></td>
+        <td style="width: 10%; text-align: right; font-weight: bold;"><%= parseFloat(invoice.subTotal).toFixed(2) %></td>
+      </tr>
+      <tr>
+        <td colspan="2" style="text-align: right;">Discount</td>
+        <td style="text-align: right;"><%= parseFloat(invoice.discountValue).toFixed(2) %></td>
+      </tr>
+      <tr>
+        <td colspan="2" style="text-align: right;">Advance(<%= invoice.paymentMode %>)</td>
+        <td style="text-align: right;"><%= parseFloat(invoice.advanceAmount).toFixed(2) %></td>
+      </tr>
+      <tr>
+        <td colspan="2" style="text-align: right; font-weight: bold;">Outstanding</td>
+        <td style="text-align: right; font-weight: 900;"><%= parseFloat(invoice.pendingAmount).toFixed(2) %></td>
+      </tr>
+    </table>
+
+    <!-- Terms & Signatures -->
+    <div class="terms-text" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+      <span>Received the above goods under the terms & conditions mentioned below.</span>
+      <span style="white-space: nowrap;">E. & O. E.</span>
+    </div>
+
+    <table style="width: 100%; margin-top: 30px;">
+      <tr>
+        <td style="width: 50%; text-align: left;">
+          <br><br>
+          <strong>Receiver's Signature</strong>
+        </td>
+        <td style="width: 50%; text-align: right;">
+          <span style="font-size: 10px;">for <%= business.businessName.toLowerCase() %></span>
+          <br><br>
+          <strong>Authorized Signatory</strong>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Footer Disclaimer -->
+    <table style="width: 100%; border-top: 1px solid #000000; margin-top: 30px; font-size: 8.5px; color: #444444;">
+      <tr>
+        <td style="text-align: left;">Prepared by: <%= business.businessName.toLowerCase() %></td>
+        <td style="text-align: right;">This is a Computer generated document and does not require any signature</td>
+      </tr>
+    </table>
+
+  </div>
+
+  <!-- Dynamic Auto-Fit Mobile Scaling Script -->
+  <script>
+    let currentZoomMode = 'fit';
+
+    function updateZoom() {
+      const sheet = document.getElementById('invoiceSheet');
+      if (!sheet) return;
+
+      const containerWidth = window.innerWidth;
+      const sheetWidth = 760;
+
+      if (currentZoomMode === 'fit' && containerWidth < sheetWidth) {
+        // Auto-scale to fit exact screen width minus 12px margin
+        const scale = (containerWidth - 12) / sheetWidth;
+        sheet.style.transform = `scale(${scale})`;
+        sheet.style.transformOrigin = 'top left';
+        sheet.style.marginLeft = '6px';
+        sheet.style.marginRight = '0px';
+        document.body.style.width = containerWidth + 'px';
+        document.body.style.overflowX = 'hidden';
+        
+        // Dynamically set body height to match scaled content height
+        const scaledHeight = sheet.offsetHeight * scale;
+        document.body.style.minHeight = (scaledHeight + 30) + 'px';
+      } else {
+        sheet.style.transform = 'none';
+        sheet.style.marginLeft = 'auto';
+        sheet.style.marginRight = 'auto';
+        document.body.style.width = 'auto';
+        document.body.style.minWidth = sheetWidth + 'px';
+        document.body.style.overflowX = 'auto';
+        document.body.style.minHeight = 'auto';
+      }
+    }
+
+    window.setInvoiceZoom = function(mode) {
+      currentZoomMode = mode;
+      updateZoom();
+    };
+
+    window.addEventListener('resize', updateZoom);
+    window.addEventListener('load', updateZoom);
+    document.addEventListener('DOMContentLoaded', updateZoom);
+  </script>
+
+</body>
+</html>
