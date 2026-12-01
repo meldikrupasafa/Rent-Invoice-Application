@@ -36,7 +36,7 @@ jobs:
           ls -lh backups/
 
       - name: Store Backup in GitHub Artifacts (Retained for 90 Days)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: supabase-database-backup-${{ github.run_id }}
           path: backups/*.dump
