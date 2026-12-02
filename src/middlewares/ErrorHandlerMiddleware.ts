@@ -22,7 +22,8 @@ export class ErrorHandlerMiddleware {
       req.xhr ||
       req.headers['x-requested-with'] === 'XMLHttpRequest' ||
       req.headers.accept?.includes('json') ||
-      req.path.startsWith('/api/');
+      req.path.startsWith('/api/') ||
+      req.path.startsWith('/invoices/pdf/');
 
     if (isApiRequest) {
       res.status(statusCode).json({
