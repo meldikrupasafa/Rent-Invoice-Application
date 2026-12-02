@@ -1,4 +1,4 @@
-import { Response } from 'express';
+import { Request, Response } from 'express';
 
 export abstract class BaseController {
   constructor() {
@@ -18,6 +18,14 @@ export abstract class BaseController {
       currentPath: res.locals.currentPath || '',
       toast: res.locals.toast || null
     });
+  }
+
+  protected wantsJson(req: Request): boolean {
+    return Boolean(
+      req.xhr ||
+      req.headers['x-requested-with'] === 'XMLHttpRequest' ||
+      req.headers.accept?.includes('json')
+    );
   }
 
   jsonOk(res: Response, data: Record<string, any> = {}, message: string = 'Success'): Response {

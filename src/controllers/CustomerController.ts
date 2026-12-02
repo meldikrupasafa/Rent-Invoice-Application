@@ -39,7 +39,7 @@ export class CustomerController extends BaseController {
       const photoUrls = (req as any).processedFileUrls || [];
       const customer = await this.customerService.createCustomer(req.body, photoUrls);
 
-      if (req.xhr || req.headers.accept?.includes('json')) {
+      if (this.wantsJson(req)) {
         return this.jsonCreated(res, customer, 'Customer saved successfully!');
       }
 
@@ -85,6 +85,10 @@ export class CustomerController extends BaseController {
     try {
       const newPhotoUrls = (req as any).processedFileUrls || [];
       await this.customerService.updateCustomer(req.params.id, req.body, newPhotoUrls);
+
+      if (this.wantsJson(req)) {
+        return this.jsonOk(res, { redirectUrl: '/customers' }, 'Customer updated successfully!');
+      }
 
       return this.redirectWithToast(res, '/customers', 'success', 'Customer updated successfully!');
     } catch (err) {

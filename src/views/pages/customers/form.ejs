@@ -1,240 +1,189 @@
 <div class="max-w-2xl mx-auto space-y-4">
-  <% const draft = (typeof formDraft !== 'undefined' && formDraft) ? formDraft : {}; %>
-  <form 
-    action="<%= customer ? `/customers/edit/${customer.id}` : '/customers/new' %>" 
-    method="POST" 
-    enctype="multipart/form-data" 
-    id="customerForm"
-    class="space-y-4"
-    onsubmit="return handleCustomerSubmit(event)"
-  >
-    <div class="bg-white p-5 sm:p-7 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-3.5">
-      
-      <!-- WhatsApp No with +91 Country -->
-      <div>
-        <label for="whatsappNo" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp No *</label>
-        <div class="flex">
-          <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-600 font-bold text-xs">
-            +91 India
-          </span>
-          <input 
-            type="tel" 
-            id="whatsappNo" 
-            name="whatsappNo" 
-            value="<%= customer ? customer.whatsappNo : (draft.whatsappNo || '') %>"
-            required 
-            placeholder="6352821777" 
-            class="flex-1 min-w-0 block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-r-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-          >
-        </div>
-      </div>
+  <% const draft=(typeof formDraft !=='undefined' && formDraft) ? formDraft : {}; %>
+    <form action="<%= customer ? `/customers/edit/${customer.id}` : '/customers/new' %>" method="POST"
+      enctype="multipart/form-data" id="customerForm" class="space-y-4" onsubmit="return handleCustomerSubmit(event)">
+      <div class="bg-white p-5 sm:p-7 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-3.5">
 
-      <!-- Primary Mobile No -->
-      <div>
-        <label for="mobilePrimary" class="block text-xs font-semibold text-slate-700 mb-1">Mobile No *</label>
-        <div class="relative">
-          <input 
-            type="tel" 
-            id="mobilePrimary" 
-            name="mobilePrimary" 
-            value="<%= customer ? customer.mobilePrimary : (draft.mobilePrimary || '') %>"
-            required 
-            placeholder="7211180283" 
-            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-          >
-        </div>
-      </div>
-
-      <!-- Customer Name -->
-      <div>
-        <label for="fullName" class="block text-xs font-semibold text-slate-700 mb-1">Customer Name *</label>
-        <input 
-          type="text" 
-          id="fullName" 
-          name="fullName" 
-          value="<%= customer ? customer.fullName : (draft.fullName || '') %>"
-          required 
-          placeholder="e.g. Akash dilipbhai patadiya" 
-          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-        >
-      </div>
-
-      <!-- Billing Address -->
-      <div>
-        <label for="billingAddress" class="block text-xs font-semibold text-slate-700 mb-1">Billing Address</label>
-        <div class="relative">
-          <input 
-            type="text" 
-            id="billingAddress" 
-            name="billingAddress" 
-            value="<%= customer ? customer.billingAddress : (draft.billingAddress || '') %>"
-            placeholder="e.g. botad" 
-            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-          >
-        </div>
-      </div>
-
-      <!-- Shipping / Delivery Address -->
-      <div>
-        <label for="shippingAddress" class="block text-xs font-semibold text-slate-700 mb-1">Shipping Address</label>
-        <div class="relative">
-          <input 
-            type="text" 
-            id="shippingAddress" 
-            name="shippingAddress" 
-            value="<%= customer ? customer.shippingAddress : (draft.shippingAddress || '') %>"
-            placeholder="e.g. botad, wedding venue" 
-            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-          >
-        </div>
-      </div>
-
-      <!-- GST NO / TaxNo -->
-      <div>
-        <label for="gstNumber" class="block text-xs font-semibold text-slate-700 mb-1">GST NO / TaxNo</label>
-        <input 
-          type="text" 
-          id="gstNumber" 
-          name="gstNumber" 
-          value="<%= customer ? customer.gstNumber : (draft.gstNumber || '') %>"
-          placeholder="Optional GST Number" 
-          class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-        >
-      </div>
-
-      <!-- UPI ID / Upi Address -->
-      <div>
-        <label for="upiId" class="block text-xs font-semibold text-slate-700 mb-1">UPI ID / UPI Address</label>
-        <input 
-          type="text" 
-          id="upiId" 
-          name="upiId" 
-          value="<%= customer ? customer.upiId : (draft.upiId || '') %>"
-          placeholder="e.g. 6352821777@upi" 
-          class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-        >
-      </div>
-
-      <!-- Customer Photo & ID Proof (Up to 4 Photos with Live Preview & Direct Camera) -->
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700">Customer Photo & ID Proof (Up to 4)</label>
-            <span class="text-[10px] text-slate-400 font-medium">Formats: JPG, JPEG, PNG, WebP (Max 5MB each)</span>
+        <!-- WhatsApp No with +91 Country -->
+        <div>
+          <label for="whatsappNo" class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp No *</label>
+          <div class="flex">
+            <span
+              class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-600 font-bold text-xs">
+              +91 India
+            </span>
+            <input type="tel" id="whatsappNo" name="whatsappNo"
+              value="<%= customer ? customer.whatsappNo : (draft.whatsappNo || '') %>" required placeholder="6352821777"
+              class="flex-1 min-w-0 block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-r-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
           </div>
-          <button 
-            type="button" 
-            id="clearAllCustomerPhotosBtn" 
-            onclick="clearAllCustomerPhotos()" 
-            class="text-[11px] font-bold text-rose-600 hover:text-rose-700 py-1 px-2.5 hover:bg-rose-50 rounded-lg transition-colors hidden"
+        </div>
+
+        <!-- Primary Mobile No -->
+        <div>
+          <label for="mobilePrimary" class="block text-xs font-semibold text-slate-700 mb-1">Mobile No *</label>
+          <div class="relative">
+            <input type="tel" id="mobilePrimary" name="mobilePrimary"
+              value="<%= customer ? customer.mobilePrimary : (draft.mobilePrimary || '') %>" required
+              placeholder="7211180283"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+          </div>
+        </div>
+
+        <!-- Customer Name -->
+        <div>
+          <label for="fullName" class="block text-xs font-semibold text-slate-700 mb-1">Customer Name *</label>
+          <input type="text" id="fullName" name="fullName"
+            value="<%= customer ? customer.fullName : (draft.fullName || '') %>" required
+            placeholder="e.g. Akash dilipbhai patadiya"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+        </div>
+
+        <!-- Billing Address -->
+        <div>
+          <label for="billingAddress" class="block text-xs font-semibold text-slate-700 mb-1">Billing Address</label>
+          <div class="relative">
+            <input type="text" id="billingAddress" name="billingAddress"
+              value="<%= customer ? customer.billingAddress : (draft.billingAddress || '') %>" placeholder="e.g. botad"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+          </div>
+        </div>
+
+        <!-- Shipping / Delivery Address -->
+        <div>
+          <label for="shippingAddress" class="block text-xs font-semibold text-slate-700 mb-1">Shipping Address</label>
+          <div class="relative">
+            <input type="text" id="shippingAddress" name="shippingAddress"
+              value="<%= customer ? customer.shippingAddress : (draft.shippingAddress || '') %>"
+              placeholder="e.g. botad, wedding venue"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+          </div>
+        </div>
+
+        <!-- GST NO / TaxNo -->
+        <div>
+          <label for="gstNumber" class="block text-xs font-semibold text-slate-700 mb-1">GST NO / TaxNo</label>
+          <input type="text" id="gstNumber" name="gstNumber"
+            value="<%= customer ? customer.gstNumber : (draft.gstNumber || '') %>" placeholder="Optional GST Number"
+            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+        </div>
+
+        <!-- UPI ID / Upi Address -->
+        <div>
+          <label for="upiId" class="block text-xs font-semibold text-slate-700 mb-1">UPI ID / UPI Address</label>
+          <input type="text" id="upiId" name="upiId" value="<%= customer ? customer.upiId : (draft.upiId || '') %>"
+            placeholder="e.g. 6352821777@upi"
+            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+        </div>
+
+        <!-- Customer Photo & ID Proof (Up to 4 Photos with Live Preview & Direct Camera) -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700">Customer Photo & ID Proof (Up to 4)</label>
+              <span class="text-[10px] text-slate-400 font-medium">Formats: JPG, JPEG, PNG, WebP (Max 5MB each)</span>
+            </div>
+            <button type="button" id="clearAllCustomerPhotosBtn" onclick="clearAllCustomerPhotos()"
+              class="text-[11px] font-bold text-rose-600 hover:text-rose-700 py-1 px-2.5 hover:bg-rose-50 rounded-lg transition-colors hidden">
+              Clear All
+            </button>
+          </div>
+
+          <!-- 4 Photo Slots Grid -->
+          <div id="customerPhotoSlotsContainer" class="grid grid-cols-4 gap-2 sm:gap-3">
+            <!-- Dynamically populated by renderCustomerPhotoGallery() -->
+          </div>
+
+          <!-- Hidden Native File Inputs -->
+          <!-- 1. File Chooser (Gallery) -->
+          <input type="file" id="customerPhotoInput" name="photos" multiple
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden"
+            onchange="handleCustomerFilesSelected(this.files)">
+
+          <!-- 2. Camera Direct Fallback Input -->
+          <input type="file" id="customerCameraFallbackInput"
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" capture="environment" class="hidden"
+            onchange="handleCustomerFilesSelected(this.files)">
+
+          <!-- Hidden Container for Existing Photos Kept during Edit -->
+          <div id="existingCustomerPhotosInputs"></div>
+
+          <!-- Action Buttons: Take Picture (Camera) + Choose Photos (Gallery) -->
+          <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <!-- Take Picture Button -->
+              <button type="button" onclick="triggerCustomerCameraCapture()"
+                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-1.5 transition-all text-xs active:scale-95 shadow-xs"
+                title="Take Customer / ID Photo with Camera">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z">
+                  </path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span>Take Picture</span>
+              </button>
+
+              <!-- Choose Photos Button -->
+              <button type="button" onclick="triggerCustomerPhotoUpload()"
+                class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold flex items-center gap-1.5 transition-colors text-xs active:scale-95 border border-slate-200"
+                title="Upload ID Document from Device">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                  </path>
+                </svg>
+                <span>Choose Photos</span>
+              </button>
+            </div>
+
+            <span id="customerPhotoCountDisplay" class="text-xs text-slate-500 font-semibold shrink-0">0 of 4
+              selected</span>
+          </div>
+        </div>
+
+        <!-- Save Number to Contact List Checkbox -->
+        <div class="pt-2 flex items-center">
+          <input type="checkbox" id="saveToContacts" name="saveToContacts" <%=(!customer || customer.saveToContacts)
+            ? 'checked' : '' %>
+          class="w-4 h-4 text-brand-800 border-slate-300 rounded-sm focus:ring-brand-800"
           >
-            Clear All
+          <label for="saveToContacts" class="ml-2 block text-xs font-medium text-slate-600">
+            Save number to contact list
+          </label>
+        </div>
+
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" id="customerSubmitBtn"
+        class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
+        <%= customer ? 'Update Customer' : 'Save Customer' %>
+      </button>
+
+      <% if (customer) { %>
+        <div class="pt-2">
+          <button type="button"
+            onclick="openDeleteConfirmModal('/customers/delete/<%= customer.id %>', '<%= (customer.fullName || 'Customer').replace(/'/g, "
+            \\'") %>')"
+            class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs flex items-center
+            justify-center gap-1.5 border border-rose-200 transition-colors cursor-pointer"
+            >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+              </path>
+            </svg>
+            <span>Delete Customer</span>
           </button>
         </div>
-        
-        <!-- 4 Photo Slots Grid -->
-        <div id="customerPhotoSlotsContainer" class="grid grid-cols-4 gap-2 sm:gap-3">
-          <!-- Dynamically populated by renderCustomerPhotoGallery() -->
-        </div>
-
-        <!-- Hidden Native File Inputs -->
-        <!-- 1. File Chooser (Gallery) -->
-        <input 
-          type="file" 
-          id="customerPhotoInput" 
-          name="photos" 
-          multiple 
-          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" 
-          class="hidden"
-          onchange="handleCustomerFilesSelected(this.files)"
-        >
-
-        <!-- 2. Camera Direct Fallback Input -->
-        <input 
-          type="file" 
-          id="customerCameraFallbackInput" 
-          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" 
-          capture="environment" 
-          class="hidden"
-          onchange="handleCustomerFilesSelected(this.files)"
-        >
-
-        <!-- Hidden Container for Existing Photos Kept during Edit -->
-        <div id="existingCustomerPhotosInputs"></div>
-
-        <!-- Action Buttons: Take Picture (Camera) + Choose Photos (Gallery) -->
-        <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2">
-            <!-- Take Picture Button -->
-            <button 
-              type="button" 
-              onclick="triggerCustomerCameraCapture()" 
-              class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-1.5 transition-all text-xs active:scale-95 shadow-xs"
-              title="Take Customer / ID Photo with Camera"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-              <span>Take Picture</span>
-            </button>
-
-            <!-- Choose Photos Button -->
-            <button 
-              type="button" 
-              onclick="triggerCustomerPhotoUpload()" 
-              class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold flex items-center gap-1.5 transition-colors text-xs active:scale-95 border border-slate-200"
-              title="Upload ID Document from Device"
-            >
-              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-              <span>Choose Photos</span>
-            </button>
-          </div>
-
-          <span id="customerPhotoCountDisplay" class="text-xs text-slate-500 font-semibold shrink-0">0 of 4 selected</span>
-        </div>
-      </div>
-
-      <!-- Save Number to Contact List Checkbox -->
-      <div class="pt-2 flex items-center">
-        <input 
-          type="checkbox" 
-          id="saveToContacts" 
-          name="saveToContacts" 
-          <%= (!customer || customer.saveToContacts) ? 'checked' : '' %>
-          class="w-4 h-4 text-brand-800 border-slate-300 rounded-sm focus:ring-brand-800"
-        >
-        <label for="saveToContacts" class="ml-2 block text-xs font-medium text-slate-600">
-          Save number to contact list
-        </label>
-      </div>
-
-    </div>
-
-    <!-- Submit Button -->
-    <button 
-      type="submit" 
-      id="customerSubmitBtn"
-      class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
-    >
-      <%= customer ? 'Update Customer' : 'Save Customer' %>
-    </button>
-
-    <% if (customer) { %>
-      <div class="pt-2">
-        <button 
-          type="button" 
-          onclick="openDeleteConfirmModal('/customers/delete/<%= customer.id %>', '<%= (customer.fullName || 'Customer').replace(/'/g, "\\'") %>')"
-          class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-rose-200 transition-colors cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-          <span>Delete Customer</span>
-        </button>
-      </div>
-    <% } %>
-  </form>
+        <% } %>
+    </form>
 </div>
 
 <script>
   // Initial state for customer photos (supports edit mode)
-  let existingCustomerPhotos = <%- JSON.stringify(customer && customer.photoUrls ? customer.photoUrls.filter(u => u && u !== '/assets/logo.jpg') : []) %>;
+  let existingCustomerPhotos = <% - JSON.stringify(customer && customer.photoUrls ? customer.photoUrls.filter(u => u && u !== '/assets/logo.jpg') : []) %>;
   let selectedCustomerFiles = []; // Array of client-side File objects
 
   const ALLOWED_EXTS = ['.jpg', '.jpeg', '.png', '.webp'];
@@ -281,7 +230,7 @@
 
     for (const file of files) {
       const ext = '.' + file.name.split('.').pop().toLowerCase();
-      
+
       // Format validation (Strictly JPG, PNG, WebP)
       if (!ALLOWED_TYPES.includes(file.type) && !ALLOWED_EXTS.includes(ext)) {
         if (typeof UIManager !== 'undefined') {
@@ -454,6 +403,24 @@
       return false;
     }
 
+    if (typeof UIManager !== 'undefined' && typeof UIManager.submitMultipartForm === 'function') {
+      e.preventDefault();
+      UIManager.submitMultipartForm({
+        form: e.target || document.getElementById('customerForm'),
+        submitButton: document.getElementById('customerSubmitBtn'),
+        files: selectedCustomerFiles,
+        fileFieldName: 'photos',
+        fallbackRedirectUrl: '/customers',
+        loadingText: 'Saving Customer...',
+        defaultErrorMessage: 'Failed to save customer. Please try again.'
+      });
+      return false;
+    }
+
+    if (selectedCustomerFiles.length === 0) {
+      const customerPhotoInput = document.getElementById('customerPhotoInput');
+      if (customerPhotoInput) customerPhotoInput.disabled = true;
+    }
     if (typeof UIManager !== 'undefined') {
       UIManager.setButtonLoading(document.getElementById('customerSubmitBtn'), 'Saving Customer...');
     }
