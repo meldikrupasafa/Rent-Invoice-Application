@@ -36,6 +36,14 @@ export class InvoiceController extends BaseController {
     this.shareOnWhatsApp = this.shareOnWhatsApp.bind(this);
   }
 
+  private getBaseUrl(req: Request): string {
+    const host = req.get('host');
+    if (host) {
+      return `${req.protocol}://${host}`;
+    }
+    return '';
+  }
+
   async list(req: Request, res: Response, next: NextFunction): Promise<any> {
     try {
       const { status = 'all', startDate, endDate, search, page = 1 } = req.query;
@@ -58,6 +66,7 @@ export class InvoiceController extends BaseController {
         startDate: (startDate as string) || '',
         endDate: (endDate as string) || '',
         search: (search as string) || '',
+        appBaseUrl: this.getBaseUrl(req),
         whatsAppService: this.whatsAppService,
         CurrencyFormatter,
         DateFormatter
@@ -129,7 +138,8 @@ export class InvoiceController extends BaseController {
       );
       const qrDataUrl = await this.qrCodeService.generateQrDataUrl(upiUri);
 
-      const waShareUrl = this.whatsAppService.buildInvoiceShareUrl(invoice);
+      const appBaseUrl = this.getBaseUrl(req);
+      const waShareUrl = this.whatsAppService.buildInvoiceShareUrl(invoice, appBaseUrl);
       const waPaymentReminderUrl = this.whatsAppService.buildPaymentReminderUrl(invoice);
 
       this.renderView(res, 'pages/invoices/view', {
@@ -198,7 +208,7 @@ export class InvoiceController extends BaseController {
       if (!invoice) {
         return res.status(404).send('Invoice not found');
       }
-      const url = this.whatsAppService.buildInvoiceShareUrl(invoice);
+      const url = this.whatsAppService.buildInvoiceShareUrl(invoice, this.getBaseUrl(req));
 
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.send(`<!DOCTYPE html>
