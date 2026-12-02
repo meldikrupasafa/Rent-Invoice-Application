@@ -86,12 +86,52 @@ class UIManager {
     }
   }
 
+  static getWhatsAppChatUrlOnly(waUrl) {
+    if (!waUrl) return '';
+    try {
+      const parsed = new URL(waUrl);
+      return `${parsed.origin}${parsed.pathname}`;
+    } catch {
+      return waUrl.split('?')[0];
+    }
+  }
+
+  static triggerPdfDownload(invoiceId, filename) {
+    const downloadUrl = `/invoices/pdf/${invoiceId}?download=1&ngrok-skip-browser-warning=true`;
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
   static async shareInvoicePdf(invoiceId, invoiceNumber, waUrl = '', triggerBtn = null) {
-    if (!invoiceId) return;
+    if (!invoiceId) {
+      if (waUrl) UIManager.openWhatsApp(UIManager.getWhatsAppChatUrlOnly(waUrl));
+      return;
+    }
+
     const cleanNum = (invoiceNumber || invoiceId).replace(/[^a-zA-Z0-9_-]/g, '_');
     const filename = `Invoice-${cleanNum}.pdf`;
-    const pdfUrl = `/invoices/pdf/${invoiceId}?ngrok-skip-browser-warning=true`;
+    const chatOnlyUrl = UIManager.getWhatsAppChatUrlOnly(waUrl);
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
+    // On Desktop browsers, synchronous download + synchronous window.open avoids Chrome popup blockers
+    if (!isMobile) {
+      UIManager.triggerPdfDownload(invoiceId, filename);
+      if (chatOnlyUrl) {
+        UIManager.openWhatsApp(chatOnlyUrl);
+        UIManager.showToast('PDF downloaded! Attach it in WhatsApp.', 'success');
+      } else {
+        UIManager.showToast('PDF downloaded!', 'success');
+      }
+      return;
+    }
+
+    // On Mobile / PWA: native Share Sheet with ONLY the .pdf file (no text details)
+    const pdfUrl = `/invoices/pdf/${invoiceId}?ngrok-skip-browser-warning=true`;
     if (triggerBtn) UIManager.setButtonLoading(triggerBtn, 'Preparing PDF...');
 
     try {
@@ -107,33 +147,25 @@ class UIManager {
       const blob = await response.blob();
       const pdfFile = new File([blob], filename, { type: 'application/pdf' });
 
-      // Mobile / PWA native OS share sheet with real .pdf attachment
       if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
         await navigator.share({
           files: [pdfFile],
-          title: `Invoice ${invoiceNumber || ''}`.trim(),
-          text: `Invoice ${invoiceNumber || ''} from Meldi Krupa Safa`
+          title: filename
         });
         return;
       }
 
-      // Desktop browser fallback: download the PDF and open customer's WhatsApp chat
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-
-      UIManager.showToast('PDF downloaded! Drag & drop it into the WhatsApp chat.', 'success');
-      if (waUrl) {
-        setTimeout(() => UIManager.openWhatsApp(waUrl), 600);
-      }
+      // Mobile fallback if OS share sheet doesn't support PDF files
+      UIManager.triggerPdfDownload(invoiceId, filename);
+      if (chatOnlyUrl) UIManager.openWhatsApp(chatOnlyUrl);
     } catch (err) {
       if (err && err.name === 'AbortError') return;
-      UIManager.showToast(err?.message || 'Failed to share PDF.', 'error');
+      UIManager.triggerPdfDownload(invoiceId, filename);
+      if (chatOnlyUrl) {
+        UIManager.openWhatsApp(chatOnlyUrl);
+      } else {
+        UIManager.showToast(err?.message || 'Failed to share PDF.', 'error');
+      }
     } finally {
       if (triggerBtn) UIManager.resetButton(triggerBtn);
     }
@@ -144,6 +176,9 @@ class UIManager {
 document.addEventListener('click', (e) => {
   const waLink = e.target.closest('a[href*="wa.me/"]');
   if (waLink) {
+    if (waLink.dataset.pdfShare === 'true') {
+      return;
+    }
     const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
     if (isMobile) {
       e.preventDefault();
