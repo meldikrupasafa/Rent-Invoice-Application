@@ -164,8 +164,9 @@
       <% if (customer) { %>
         <div class="pt-2">
           <button type="button"
-            onclick="openDeleteConfirmModal('/customers/delete/<%= customer.id %>', '<%= (customer.fullName || 'Customer').replace(/'/g, "
-            \\'") %>')"
+            data-delete-url="/customers/delete/<%= customer.id %>"
+            data-delete-name="<%= customer.fullName || 'Customer' %>"
+            onclick="openDeleteConfirmModal(this.dataset.deleteUrl, this.dataset.deleteName)"
             class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs flex items-center
             justify-center gap-1.5 border border-rose-200 transition-colors cursor-pointer"
             >
@@ -183,12 +184,12 @@
 
 <script>
   // Initial state for customer photos (supports edit mode)
-  let existingCustomerPhotos = <% - JSON.stringify(customer && customer.photoUrls ? customer.photoUrls.filter(u => u && u !== '/assets/logo.jpg') : []) %>;
+  let existingCustomerPhotos = <%- JSON.stringify(customer && customer.photoUrls ? customer.photoUrls.filter(u => u && u !== '/assets/logo.jpg') : []) %>;
   let selectedCustomerFiles = []; // Array of client-side File objects
 
   const ALLOWED_EXTS = ['.jpg', '.jpeg', '.png', '.webp'];
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
-  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+  const MAX_FILE_SIZE = 20 * 1024 * 1024; // Allow up to 20MB raw mobile photos (auto-compressed before upload)
 
   function triggerCustomerCameraCapture() {
     const totalCurrent = existingCustomerPhotos.length + selectedCustomerFiles.length;
@@ -241,12 +242,12 @@
         continue;
       }
 
-      // Size validation (Max 5MB)
+      // Size validation (Max 20MB raw before auto-compression)
       if (file.size > MAX_FILE_SIZE) {
         if (typeof UIManager !== 'undefined') {
-          UIManager.showToast(`"${file.name}" is too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Max size is 5MB.`, 'error');
+          UIManager.showToast(`"${file.name}" is too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Max size is 20MB.`, 'error');
         } else {
-          alert(`"${file.name}" is too large. Max size is 5MB.`);
+          alert(`"${file.name}" is too large. Max size is 20MB.`);
         }
         continue;
       }

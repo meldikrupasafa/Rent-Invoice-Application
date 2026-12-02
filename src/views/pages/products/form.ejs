@@ -157,8 +157,9 @@
       <% if (product) { %>
         <div class="pt-2">
           <button type="button"
-            onclick="openDeleteConfirmModal('/products/delete/<%= product.id %>', '<%= (product.shortCode || product.name || 'Product').replace(/'/g, "
-            \\'") %>')"
+            data-delete-url="/products/delete/<%= product.id %>"
+            data-delete-name="<%= product.shortCode || product.name || 'Product' %>"
+            onclick="openDeleteConfirmModal(this.dataset.deleteUrl, this.dataset.deleteName)"
             class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs flex items-center
             justify-center gap-1.5 border border-rose-200 transition-colors cursor-pointer"
             >
@@ -176,7 +177,7 @@
 
 <script>
   // Initial state from backend (excluding generic default placeholder)
-  let existingPhotos = <% - JSON.stringify(product && product.photoUrls ? product.photoUrls.filter(u => u && u !== '/assets/logo.jpg') : []) %>;
+  let existingPhotos = <%- JSON.stringify(product && product.photoUrls ? product.photoUrls.filter(u => u && u !== '/assets/logo.jpg') : []) %>;
   let selectedFiles = []; // Array of client-side File objects
 
   const ALLOWED_EXTS = ['.jpg', '.jpeg', '.png', '.webp'];
