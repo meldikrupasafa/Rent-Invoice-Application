@@ -23,27 +23,8 @@ export class WhatsAppService {
   buildInvoiceShareUrl(invoice: any, _baseUrl?: string): string {
     const customer = invoice.customer || {};
     const phone = customer.whatsappNo || customer.mobilePrimary;
-    const dateStr = DateFormatter.toDisplayDate(invoice.entryDate || invoice.createdAt);
-    const invoiceNum =
-      invoice.invoiceNumber || (invoice.series || 'RNT') + '#' + (invoice.billNo || '');
-
-    const message = `
-🙏 *MELDI KRUPA SAFA (Botad)*
-Rangali Street, Botad | Mo: 6352821777
-
-Dear *${customer.fullName || 'Customer'}*,
-Thank you for booking with Meldi Krupa Safa!
-
-🧾 *Invoice:* ${invoiceNum}
-📅 *Date:* ${dateStr}
-💰 *Total Amount:* ${CurrencyFormatter.format(invoice.totalAmount)}
-💵 *Advance Paid:* ${CurrencyFormatter.format(invoice.advanceAmount)}
-⏳ *Pending Due:* ${CurrencyFormatter.format(invoice.pendingAmount)}
-
-Please find your invoice PDF attached.
-Visit us: Rangali Street, Botad.
-    `;
-    return this.buildWhatsAppUrl(phone, message);
+    const cleanedPhone = this.cleanPhoneNumber(phone);
+    return `https://wa.me/${cleanedPhone}`;
   }
 
   buildReadyAlertUrl(invoice: any, item: any): string {

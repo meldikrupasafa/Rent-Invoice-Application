@@ -1,13 +1,13 @@
-const CACHE_NAME = 'rent-invoice-safa-v1';
+const CACHE_NAME = 'rent-invoice-safa-v4';
 const PRECACHE_ASSETS = [
   '/',
   '/dashboard',
   '/css/app.css',
-  '/js/classes/UIManager.js',
+  '/js/classes/UIManager.js?v=4',
   '/js/classes/InvoiceCalculator.js',
   '/js/classes/UpiQrModal.js',
   '/js/classes/PWAInstaller.js',
-  '/js/app.js',
+  '/js/app.js?v=2',
   '/assets/logo.jpg',
   '/manifest.json'
 ];
@@ -43,13 +43,24 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // For static assets (css, js, images): Cache-first
-  if (
-    url.pathname.startsWith('/css/') ||
-    url.pathname.startsWith('/js/') ||
-    url.pathname.startsWith('/assets/') ||
-    url.pathname.startsWith('/icons/')
-  ) {
+  // Network-first for CSS and JS so updates deploy immediately without stale SW cache
+  if (url.pathname.startsWith('/css/') || url.pathname.startsWith('/js/')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for static brand assets and icons
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         return (
