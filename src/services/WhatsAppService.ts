@@ -20,7 +20,7 @@ export class WhatsAppService {
     return `https://wa.me/${cleanedPhone}?text=${encodedMessage}`;
   }
 
-  buildInvoiceShareUrl(invoice: any): string {
+  buildInvoiceShareUrl(invoice: any, _baseUrl?: string): string {
     const customer = invoice.customer || {};
     const phone = customer.whatsappNo || customer.mobilePrimary;
     const dateStr = DateFormatter.toDisplayDate(invoice.entryDate || invoice.createdAt);
@@ -40,7 +40,7 @@ Thank you for booking with Meldi Krupa Safa!
 💵 *Advance Paid:* ${CurrencyFormatter.format(invoice.advanceAmount)}
 ⏳ *Pending Due:* ${CurrencyFormatter.format(invoice.pendingAmount)}
 
-Please keep this message for pickup and return references.
+Please find your invoice PDF attached.
 Visit us: Rangali Street, Botad.
     `;
     return this.buildWhatsAppUrl(phone, message);
