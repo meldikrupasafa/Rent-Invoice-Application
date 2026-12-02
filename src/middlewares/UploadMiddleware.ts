@@ -38,8 +38,8 @@ export class UploadMiddleware {
     const fileFilter = (_req: any, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
       const allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
       const allowedExts = ['.jpg', '.jpeg', '.png', '.webp'];
-      const ext = path.extname(file.originalname).toLowerCase();
-      if (allowedMimes.includes(file.mimetype) && allowedExts.includes(ext)) {
+      const ext = path.extname(file.originalname || '').toLowerCase();
+      if (allowedMimes.includes(file.mimetype) && (!ext || allowedExts.includes(ext))) {
         cb(null, true);
       } else {
         cb(new BadRequestError('Only JPG, PNG, and WebP image files are allowed!') as any);
@@ -55,9 +55,30 @@ export class UploadMiddleware {
       }
     });
 
+    const wrapMulter = (middleware: any) => (req: Request, res: Response, next: NextFunction) => {
+      middleware(req, res, (err: any) => {
+        if (!err) return next();
+        const msg = String(err.message || '');
+        if (msg.includes('Unexpected end of form')) {
+          return next(
+            new BadRequestError(
+              'Upload connection interrupted before finishing. Please retry on a stable connection or select smaller photos.'
+            )
+          );
+        }
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          return next(new BadRequestError('Each photo must be 5MB or smaller.'));
+        }
+        if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+          return next(new BadRequestError(`You can upload at most ${maxCount} photo(s).`));
+        }
+        return next(err);
+      });
+    };
+
     return {
       array: (fieldName: string) => [
-        upload.array(fieldName, maxCount),
+        wrapMulter(upload.array(fieldName, maxCount)),
         async (req: ICustomMulterRequest, _res: Response, next: NextFunction) => {
           if (!req.files || (req.files as Express.Multer.File[]).length === 0) {
             return next();
@@ -82,7 +103,7 @@ export class UploadMiddleware {
         }
       ],
       single: (fieldName: string) => [
-        upload.single(fieldName),
+        wrapMulter(upload.single(fieldName)),
         async (req: ICustomMulterRequest, _res: Response, next: NextFunction) => {
           if (!req.file) {
             return next();

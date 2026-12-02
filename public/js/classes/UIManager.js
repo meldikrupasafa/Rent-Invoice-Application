@@ -170,7 +170,153 @@ class UIManager {
       if (triggerBtn) UIManager.resetButton(triggerBtn);
     }
   }
+
+  /**
+   * Downscales oversized mobile camera photos cleanly on canvas so uploads
+   * stay fast and within server limits over mobile networks.
+   */
+  static async prepareImageForUpload(file, maxDimension = 1400, quality = 0.85) {
+    if (!file || typeof file.size !== 'number') return file;
+    const isStandardType = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(
+      (file.type || '').toLowerCase()
+    );
+    if (isStandardType && file.size <= 900 * 1024) {
+      return file;
+    }
+
+    let objectUrl = null;
+    try {
+      objectUrl = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = objectUrl;
+      });
+
+      const scale = Math.min(1, maxDimension / Math.max(img.width || 1, img.height || 1));
+      const width = Math.max(1, Math.round((img.width || 1) * scale));
+      const height = Math.max(1, Math.round((img.height || 1) * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+
+      ctx.drawImage(img, 0, 0, width, height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+      if (!blob) return file;
+
+      const baseName = (file.name || 'photo').replace(/\.[^/.]+$/, '');
+      return new File([blob], `${baseName}.jpg`, {
+        type: 'image/jpeg',
+        lastModified: Date.now()
+      });
+    } catch (_err) {
+      return file;
+    } finally {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  /**
+   * Submits multipart forms via fetch with explicit FormData, avoiding empty file-input
+   * and DataTransfer serialization bugs in iOS Safari over HTTP/2.
+   */
+  static async submitMultipartForm({
+    form,
+    submitButton,
+    files = [],
+    fileFieldName = 'photos',
+    fallbackRedirectUrl = '/',
+    loadingText = 'Saving...',
+    defaultErrorMessage = 'Failed to save. Please try again.'
+  }) {
+    if (!form || form.dataset.submitting === 'true') return;
+    form.dataset.submitting = 'true';
+    if (submitButton) UIManager.setButtonLoading(submitButton, loadingText);
+
+    try {
+      const formData = new FormData(form);
+      // Always strip the DOM file input entry so empty or DataTransfer-mutated inputs never corrupt multipart boundaries
+      formData.delete(fileFieldName);
+
+      if (Array.isArray(files) && files.length > 0) {
+        for (const file of files) {
+          const prepared = await UIManager.prepareImageForUpload(file);
+          if (prepared && prepared.size > 5 * 1024 * 1024) {
+            throw new Error(
+              `"${file.name || 'Photo'}" exceeds the 5MB limit even after compression.`
+            );
+          }
+          const safeName = prepared.name || `photo-${Date.now()}.jpg`;
+          formData.append(fileFieldName, prepared, safeName);
+        }
+      }
+
+      const response = await fetch(form.action, {
+        method: (form.method || 'POST').toUpperCase(),
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin',
+        body: formData
+      });
+
+      if (response.redirected && response.url && response.url.includes('/auth/login')) {
+        window.location.assign(response.url);
+        return;
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        if (response.ok) {
+          window.location.assign(response.url || fallbackRedirectUrl);
+          return;
+        }
+        throw new Error(defaultErrorMessage);
+      }
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || defaultErrorMessage);
+      }
+
+      const successMessage = result.message || 'Saved successfully!';
+      try {
+        sessionStorage.setItem(
+          'agy_pending_toast',
+          JSON.stringify({ message: successMessage, type: 'success' })
+        );
+      } catch (_storageErr) {
+        // Ignore private browsing sessionStorage restrictions
+      }
+      UIManager.showToast(successMessage, 'success');
+      window.location.assign(result.data?.redirectUrl || fallbackRedirectUrl);
+    } catch (err) {
+      form.dataset.submitting = 'false';
+      if (submitButton) UIManager.resetButton(submitButton);
+      UIManager.showToast(err?.message || defaultErrorMessage, 'error');
+    }
+  }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const raw = sessionStorage.getItem('agy_pending_toast');
+    if (raw) {
+      sessionStorage.removeItem('agy_pending_toast');
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.message) {
+        UIManager.showToast(parsed.message, parsed.type || 'success');
+      }
+    }
+  } catch (_err) {
+    // Ignore invalid or restricted storage
+  }
+});
 
 // Global click listeners: Native WhatsApp launcher on mobile & page loader
 document.addEventListener('click', (e) => {

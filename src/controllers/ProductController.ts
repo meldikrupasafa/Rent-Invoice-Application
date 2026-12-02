@@ -101,6 +101,9 @@ export class ProductController extends BaseController {
           : [req.body.existingPhotos]
         : [];
       await this.productService.updateProduct(req.params.id, req.body, photoUrls, existingPhotos);
+      if (this.wantsJson(req)) {
+        return this.jsonOk(res, { redirectUrl: '/products' }, 'Updated Successfully');
+      }
       return this.redirectWithToast(res, '/products', 'success', 'Updated Successfully');
     } catch (err) {
       next(err);

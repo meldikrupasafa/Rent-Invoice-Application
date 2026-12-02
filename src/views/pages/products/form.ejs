@@ -1,234 +1,187 @@
 <div class="max-w-3xl mx-auto space-y-4">
-  <% const draft = (typeof formDraft !== 'undefined' && formDraft) ? formDraft : {}; %>
-  <form 
-    action="<%= product ? `/products/edit/${product.id}` : '/products/new' %>" 
-    method="POST" 
-    enctype="multipart/form-data" 
-    id="productForm"
-    class="space-y-4"
-    onsubmit="return handleProductSubmit(event)"
-  >
-    <div class="bg-white p-5 sm:p-7 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-4">
+  <% const draft=(typeof formDraft !=='undefined' && formDraft) ? formDraft : {}; %>
+    <form action="<%= product ? `/products/edit/${product.id}` : '/products/new' %>" method="POST"
+      enctype="multipart/form-data" id="productForm" class="space-y-4" onsubmit="return handleProductSubmit(event)">
+      <div class="bg-white p-5 sm:p-7 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-4">
 
-      <!-- Product Short Name -->
-      <div>
-        <label for="shortCode" class="block text-xs font-semibold text-slate-700 mb-1">Product Short Name *</label>
-        <input 
-          type="text" 
-          id="shortCode" 
-          name="shortCode" 
-          value="<%= product ? product.shortCode : (draft.shortCode || '') %>" 
-          required 
-          placeholder="e.g. S-16, OW-1" 
-          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-        >
-      </div>
-
-      <!-- Quantity and Unit (2 Columns) -->
-      <div class="grid grid-cols-2 gap-3">
+        <!-- Product Short Name -->
         <div>
-          <label for="totalStock" class="block text-xs font-semibold text-slate-700 mb-1">Quantity *</label>
-          <input 
-            type="number" 
-            id="totalStock" 
-            name="totalStock" 
-            value="<%= product ? product.totalStock : (draft.totalStock || '1') %>" 
-            min="1" 
-            required 
-            onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
-            oninput="if(this.value < 1 && this.value !== '') this.value = 1;"
-            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-          >
+          <label for="shortCode" class="block text-xs font-semibold text-slate-700 mb-1">Product Short Name *</label>
+          <input type="text" id="shortCode" name="shortCode"
+            value="<%= product ? product.shortCode : (draft.shortCode || '') %>" required placeholder="e.g. S-16, OW-1"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
         </div>
 
+        <!-- Quantity and Unit (2 Columns) -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="totalStock" class="block text-xs font-semibold text-slate-700 mb-1">Quantity *</label>
+            <input type="number" id="totalStock" name="totalStock"
+              value="<%= product ? product.totalStock : (draft.totalStock || '1') %>" min="1" required
+              onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
+              oninput="if(this.value < 1 && this.value !== '') this.value = 1;"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+          </div>
+
+          <div>
+            <label for="unit" class="block text-xs font-semibold text-slate-700 mb-1">Unit</label>
+            <select id="unit" name="unit"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+              <% ['PCS', 'MTR' , 'BAG' , 'BAL' , 'BDL' , 'BKL' , 'Unit' ].forEach(u=> { %>
+                <option value="<%= u %>" <%=(product && product.unit===u) || (!product && draft.unit===u) ? 'selected'
+                  : '' %>><%= u %>
+                </option>
+                <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category -->
         <div>
-          <label for="unit" class="block text-xs font-semibold text-slate-700 mb-1">Unit</label>
-          <select 
-            id="unit" 
-            name="unit" 
-            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-          >
-            <% ['PCS', 'MTR', 'BAG', 'BAL', 'BDL', 'BKL', 'Unit'].forEach(u => { %>
-              <option value="<%= u %>" <%= (product && product.unit === u) || (!product && draft.unit === u) ? 'selected' : '' %>><%= u %></option>
-            <% }) %>
+          <div class="flex justify-between items-center mb-1">
+            <label for="categoryId" class="block text-xs font-semibold text-slate-700">Category</label>
+          </div>
+          <select id="categoryId" name="categoryId"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+            <option value="">Select Category</option>
+            <% categories.forEach(cat=> { %>
+              <option value="<%= cat.id %>" <%=(product && product.categoryId===cat.id) || (!product &&
+                draft.categoryId===String(cat.id)) ? 'selected' : '' %>><%= cat.name %>
+              </option>
+              <% }) %>
           </select>
         </div>
-      </div>
 
-      <!-- Category -->
-      <div>
-        <div class="flex justify-between items-center mb-1">
-          <label for="categoryId" class="block text-xs font-semibold text-slate-700">Category</label>
-        </div>
-        <select 
-          id="categoryId" 
-          name="categoryId" 
-          class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-        >
-          <option value="">Select Category</option>
-          <% categories.forEach(cat => { %>
-            <option value="<%= cat.id %>" <%= (product && product.categoryId === cat.id) || (!product && draft.categoryId === String(cat.id)) ? 'selected' : '' %>><%= cat.name %></option>
-          <% }) %>
-        </select>
-      </div>
-
-      <!-- Rent Price & Sale Price -->
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label for="rentPrice" class="block text-xs font-semibold text-slate-700 mb-1">Rent Price (₹)</label>
-          <input 
-            type="number" 
-            step="0.01" 
-            min="0"
-            id="rentPrice" 
-            name="rentPrice" 
-            value="<%= product ? product.rentPrice : (draft.rentPrice || '1000') %>" 
-            required 
-            onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
-            oninput="if(this.value < 0) this.value = 0;"
-            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-          >
-        </div>
-
-        <div>
-          <label for="salePrice" class="block text-xs font-semibold text-slate-700 mb-1">Sale Price (₹)</label>
-          <input 
-            type="number" 
-            step="0.01" 
-            min="0"
-            id="salePrice" 
-            name="salePrice" 
-            value="<%= product ? product.salePrice : (draft.salePrice || '0') %>" 
-            onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
-            oninput="if(this.value < 0) this.value = 0;"
-            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-          >
-        </div>
-      </div>
-
-      <!-- Description -->
-      <div>
-        <label for="description" class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
-        <textarea 
-          id="description" 
-          name="description" 
-          rows="2" 
-          placeholder="Special notes, fabric details, size..." 
-          class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
-        ><%= product ? product.description : (draft.description || '') %></textarea>
-      </div>
-
-      <!-- Interactive 4-Photo Upload Gallery with Instant Previews & Remove -->
-      <div>
-        <div class="flex items-center justify-between mb-2">
+        <!-- Rent Price & Sale Price -->
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700">Upload Photos (Up to 4)</label>
-            <span class="text-[10px] text-slate-400 font-medium">Formats: JPG, JPEG, PNG, WebP (Max 5MB each)</span>
+            <label for="rentPrice" class="block text-xs font-semibold text-slate-700 mb-1">Rent Price (₹)</label>
+            <input type="number" step="0.01" min="0" id="rentPrice" name="rentPrice"
+              value="<%= product ? product.rentPrice : (draft.rentPrice || '1000') %>" required
+              onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
+              oninput="if(this.value < 0) this.value = 0;"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
           </div>
-          <button 
-            type="button" 
-            id="clearAllPhotosBtn" 
-            onclick="clearAllPhotos()" 
-            class="text-[11px] font-bold text-rose-600 hover:text-rose-700 py-1 px-2.5 hover:bg-rose-50 rounded-lg transition-colors hidden"
-          >
-            Clear All
+
+          <div>
+            <label for="salePrice" class="block text-xs font-semibold text-slate-700 mb-1">Sale Price (₹)</label>
+            <input type="number" step="0.01" min="0" id="salePrice" name="salePrice"
+              value="<%= product ? product.salePrice : (draft.salePrice || '0') %>"
+              onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
+              oninput="if(this.value < 0) this.value = 0;"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label for="description" class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+          <textarea id="description" name="description" rows="2" placeholder="Special notes, fabric details, size..."
+            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"><%= product ? product.description : (draft.description || '') %></textarea>
+        </div>
+
+        <!-- Interactive 4-Photo Upload Gallery with Instant Previews & Remove -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700">Upload Photos (Up to 4)</label>
+              <span class="text-[10px] text-slate-400 font-medium">Formats: JPG, JPEG, PNG, WebP (Max 5MB each)</span>
+            </div>
+            <button type="button" id="clearAllPhotosBtn" onclick="clearAllPhotos()"
+              class="text-[11px] font-bold text-rose-600 hover:text-rose-700 py-1 px-2.5 hover:bg-rose-50 rounded-lg transition-colors hidden">
+              Clear All
+            </button>
+          </div>
+
+          <!-- 4 Photo Slots Grid -->
+          <div id="photoSlotsContainer" class="grid grid-cols-4 gap-2 sm:gap-3">
+            <!-- Dynamically populated by renderPhotoGallery() -->
+          </div>
+
+          <!-- Hidden Native File Inputs -->
+          <!-- 1. Gallery File Chooser -->
+          <input type="file" id="photoInput" name="photos" multiple
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="hidden"
+            onchange="handleFilesSelected(this.files)">
+
+          <!-- 2. Direct Camera Fallback Input -->
+          <input type="file" id="productCameraFallbackInput"
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" capture="environment" class="hidden"
+            onchange="handleFilesSelected(this.files)">
+
+          <!-- Hidden Container for Existing Photos Kept during Edit -->
+          <div id="existingPhotosInputs"></div>
+
+          <!-- Helper Actions Bar: Take Picture + Choose Photos -->
+          <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <!-- Take Picture (Live Camera) Button -->
+              <button type="button" onclick="triggerCameraCapture()"
+                class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-1.5 transition-all text-xs active:scale-95 shadow-xs"
+                title="Take Picture with Camera">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z">
+                  </path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span>Take Picture</span>
+              </button>
+
+              <!-- Choose Photos from Storage Button -->
+              <button type="button" onclick="triggerPhotoUpload()"
+                class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold flex items-center gap-1.5 transition-colors text-xs active:scale-95 border border-slate-200"
+                title="Upload from Device Gallery">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                  </path>
+                </svg>
+                <span>Choose Photos</span>
+              </button>
+            </div>
+
+            <span id="photoCountDisplay" class="text-xs text-slate-500 font-semibold shrink-0">0 of 4 selected</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" id="productSubmitBtn"
+        class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
+        <%= product ? 'Update Product' : 'Save Product' %>
+      </button>
+
+      <% if (product) { %>
+        <div class="pt-2">
+          <button type="button"
+            onclick="openDeleteConfirmModal('/products/delete/<%= product.id %>', '<%= (product.shortCode || product.name || 'Product').replace(/'/g, "
+            \\'") %>')"
+            class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs flex items-center
+            justify-center gap-1.5 border border-rose-200 transition-colors cursor-pointer"
+            >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+              </path>
+            </svg>
+            <span>Delete Product</span>
           </button>
         </div>
-        
-        <!-- 4 Photo Slots Grid -->
-        <div id="photoSlotsContainer" class="grid grid-cols-4 gap-2 sm:gap-3">
-          <!-- Dynamically populated by renderPhotoGallery() -->
-        </div>
-
-        <!-- Hidden Native File Inputs -->
-        <!-- 1. Gallery File Chooser -->
-        <input 
-          type="file" 
-          id="photoInput" 
-          name="photos" 
-          multiple 
-          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" 
-          class="hidden"
-          onchange="handleFilesSelected(this.files)"
-        >
-
-        <!-- 2. Direct Camera Fallback Input -->
-        <input 
-          type="file" 
-          id="productCameraFallbackInput" 
-          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" 
-          capture="environment" 
-          class="hidden"
-          onchange="handleFilesSelected(this.files)"
-        >
-
-        <!-- Hidden Container for Existing Photos Kept during Edit -->
-        <div id="existingPhotosInputs"></div>
-
-        <!-- Helper Actions Bar: Take Picture + Choose Photos -->
-        <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2">
-            <!-- Take Picture (Live Camera) Button -->
-            <button 
-              type="button" 
-              onclick="triggerCameraCapture()" 
-              class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center gap-1.5 transition-all text-xs active:scale-95 shadow-xs"
-              title="Take Picture with Camera"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-              <span>Take Picture</span>
-            </button>
-
-            <!-- Choose Photos from Storage Button -->
-            <button 
-              type="button" 
-              onclick="triggerPhotoUpload()" 
-              class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold flex items-center gap-1.5 transition-colors text-xs active:scale-95 border border-slate-200"
-              title="Upload from Device Gallery"
-            >
-              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-              <span>Choose Photos</span>
-            </button>
-          </div>
-
-          <span id="photoCountDisplay" class="text-xs text-slate-500 font-semibold shrink-0">0 of 4 selected</span>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Submit Button -->
-    <button 
-      type="submit" 
-      id="productSubmitBtn"
-      class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
-    >
-      <%= product ? 'Update Product' : 'Save Product' %>
-    </button>
-
-    <% if (product) { %>
-      <div class="pt-2">
-        <button 
-          type="button" 
-          onclick="openDeleteConfirmModal('/products/delete/<%= product.id %>', '<%= (product.shortCode || product.name || 'Product').replace(/'/g, "\\'") %>')"
-          class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 border border-rose-200 transition-colors cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-          <span>Delete Product</span>
-        </button>
-      </div>
-    <% } %>
-  </form>
+        <% } %>
+    </form>
 </div>
 
 <script>
   // Initial state from backend (excluding generic default placeholder)
-  let existingPhotos = <%- JSON.stringify(product && product.photoUrls ? product.photoUrls.filter(u => u && u !== '/assets/logo.jpg') : []) %>;
+  let existingPhotos = <% - JSON.stringify(product && product.photoUrls ? product.photoUrls.filter(u => u && u !== '/assets/logo.jpg') : []) %>;
   let selectedFiles = []; // Array of client-side File objects
 
   const ALLOWED_EXTS = ['.jpg', '.jpeg', '.png', '.webp'];
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
-  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+  const MAX_FILE_SIZE = 20 * 1024 * 1024; // Allow up to 20MB raw mobile photos (auto-compressed before upload)
 
   function triggerCameraCapture() {
     const totalCurrent = existingPhotos.length + selectedFiles.length;
@@ -269,7 +222,7 @@
 
     for (const file of files) {
       const ext = '.' + file.name.split('.').pop().toLowerCase();
-      
+
       // Format validation
       if (!ALLOWED_TYPES.includes(file.type) && !ALLOWED_EXTS.includes(ext)) {
         if (typeof UIManager !== 'undefined') {
@@ -280,12 +233,12 @@
         continue;
       }
 
-      // Size validation (Max 5MB)
+      // Size validation (Max 20MB raw before auto-compression)
       if (file.size > MAX_FILE_SIZE) {
         if (typeof UIManager !== 'undefined') {
-          UIManager.showToast(`"${file.name}" is too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Max size is 5MB.`, 'error');
+          UIManager.showToast(`"${file.name}" is too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Max size is 20MB.`, 'error');
         } else {
-          alert(`"${file.name}" is too large. Max size is 5MB.`);
+          alert(`"${file.name}" is too large. Max size is 20MB.`);
         }
         continue;
       }
@@ -452,6 +405,24 @@
       return false;
     }
 
+    if (typeof UIManager !== 'undefined' && typeof UIManager.submitMultipartForm === 'function') {
+      e.preventDefault();
+      UIManager.submitMultipartForm({
+        form: e.target || document.getElementById('productForm'),
+        submitButton: document.getElementById('productSubmitBtn'),
+        files: selectedFiles,
+        fileFieldName: 'photos',
+        fallbackRedirectUrl: '/products',
+        loadingText: 'Saving...',
+        defaultErrorMessage: 'Failed to save product. Please try again.'
+      });
+      return false;
+    }
+
+    if (selectedFiles.length === 0) {
+      const photoInput = document.getElementById('photoInput');
+      if (photoInput) photoInput.disabled = true;
+    }
     if (typeof UIManager !== 'undefined') {
       UIManager.setButtonLoading(document.getElementById('productSubmitBtn'), 'Saving...');
     }
