@@ -125,7 +125,9 @@
 
   async function handleQuickCustomerSubmit(e) {
     e.preventDefault();
+    const form = document.getElementById('quickCustomerForm');
     const btn = document.getElementById('qcSubmitBtn');
+    if (form?.dataset.submitting === 'true' || btn?.disabled) return;
     const errBox = document.getElementById('qcErrorBox');
     if (errBox) {
       errBox.classList.add('hidden');
@@ -145,7 +147,10 @@
       return;
     }
 
-    if (btn) {
+    if (form) form.dataset.submitting = 'true';
+    if (typeof UIManager !== 'undefined') {
+      UIManager.setButtonLoading(btn, 'Saving...');
+    } else if (btn) {
       btn.disabled = true;
       btn.innerText = 'Saving...';
     }
@@ -204,7 +209,10 @@
         errBox.classList.remove('hidden');
       }
     } finally {
-      if (btn) {
+      if (form) form.dataset.submitting = 'false';
+      if (typeof UIManager !== 'undefined') {
+        UIManager.resetButton(btn);
+      } else if (btn) {
         btn.disabled = false;
         btn.innerText = 'Save Customer';
       }

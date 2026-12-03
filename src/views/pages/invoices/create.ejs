@@ -207,6 +207,7 @@
             <button 
               type="submit" 
               id="saveInvoiceBtn" 
+              data-loading-text="Saving Invoice..."
               class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs text-center transition-all shadow-md active:scale-98 flex items-center justify-center gap-1.5"
             >
               <span>Save Invoice</span>
@@ -626,6 +627,12 @@
   async function handleInvoiceSubmit(e) {
     e.preventDefault();
 
+    const form = document.getElementById('rentInvoiceForm');
+    const submitBtn = document.getElementById('saveInvoiceBtn');
+    if (form?.dataset.submitting === 'true' || submitBtn?.disabled) {
+      return false;
+    }
+
     if (!window.calc || window.calc.items.length === 0) {
       if (typeof UIManager !== 'undefined') {
         UIManager.showToast('Please add at least one safa item to the invoice!', 'warning');
@@ -674,15 +681,15 @@
       return false;
     }
 
-    const form = document.getElementById('rentInvoiceForm');
-    const submitBtn = document.getElementById('saveInvoiceBtn');
     const originalBtnContent = submitBtn ? submitBtn.innerHTML : 'Save Invoice';
+    if (form) form.dataset.submitting = 'true';
 
     if (typeof UIManager !== 'undefined') {
-      UIManager.setButtonLoading(submitBtn, 'Saving...');
+      UIManager.setButtonLoading(submitBtn, 'Saving Invoice...');
     } else if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerText = 'Saving...';
+      submitBtn.style.pointerEvents = 'none';
+      submitBtn.innerText = 'Saving Invoice...';
     }
 
     try {
@@ -716,8 +723,12 @@
         } else {
           alert(errMsg);
         }
-        if (submitBtn) {
+        if (form) form.dataset.submitting = 'false';
+        if (typeof UIManager !== 'undefined') {
+          UIManager.resetButton(submitBtn);
+        } else if (submitBtn) {
           submitBtn.disabled = false;
+          submitBtn.style.pointerEvents = '';
           submitBtn.innerHTML = originalBtnContent;
         }
       }
@@ -728,8 +739,12 @@
       } else {
         alert('Network error while saving invoice.');
       }
-      if (submitBtn) {
+      if (form) form.dataset.submitting = 'false';
+      if (typeof UIManager !== 'undefined') {
+        UIManager.resetButton(submitBtn);
+      } else if (submitBtn) {
         submitBtn.disabled = false;
+        submitBtn.style.pointerEvents = '';
         submitBtn.innerHTML = originalBtnContent;
       }
     }

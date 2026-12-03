@@ -47,7 +47,7 @@ export class ReceiptService extends BaseService<any> {
 
     return this.receiptRepo.withTransaction(async (transaction: any) => {
       const series = 'RC';
-      const receiptNo = await this.receiptRepo.getNextReceiptNumber(series);
+      const receiptNo = await this.receiptRepo.getNextReceiptNumber(series, transaction);
 
       const receipt = await this.receiptRepo.create(
         {

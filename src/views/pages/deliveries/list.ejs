@@ -222,12 +222,17 @@
 
   async function handleDeliveryModalSubmit(event, form) {
     event.preventDefault();
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (form.dataset.submitting === 'true' || submitBtn?.disabled) return;
+    form.dataset.submitting = 'true';
+
     const sendWhatsAppCheckbox = form.querySelector('input[name="sendWhatsApp"]');
     const shouldSendWhatsApp = sendWhatsAppCheckbox && sendWhatsAppCheckbox.checked;
     const waUrl = form.dataset.waUrl;
 
-    const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) {
+    if (typeof UIManager !== 'undefined') {
+      UIManager.setButtonLoading(submitBtn, 'Saving...');
+    } else if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.innerText = 'Saving...';
     }
@@ -241,7 +246,7 @@
     try {
       const formData = new FormData(form);
       const body = new URLSearchParams(formData);
-      await fetch(form.action, {
+      const res = await fetch(form.action, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -249,11 +254,21 @@
         },
         body: body.toString()
       });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || 'Failed to save status update.');
+      }
 
       window.location.reload();
     } catch (err) {
-      console.error('Fetch error:', err);
-      form.submit();
+      console.error('Delivery submit error:', err);
+      form.dataset.submitting = 'false';
+      if (typeof UIManager !== 'undefined') {
+        UIManager.resetButton(submitBtn);
+        UIManager.showToast(err?.message || 'Failed to save. Please try again.', 'error');
+      } else if (submitBtn) {
+        submitBtn.disabled = false;
+      }
     }
   }
 </script>

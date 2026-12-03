@@ -141,7 +141,7 @@ export class InvoiceService extends BaseService<any> {
 
     return this.invoiceRepo.withTransaction(async (transaction: any) => {
       const series = 'RNT';
-      const billNo = await this.invoiceRepo.getNextBillNumber(series);
+      const billNo = await this.invoiceRepo.getNextBillNumber(series, transaction);
       const invoiceNumber = `${series}# ${billNo}`;
 
       const invoice = await this.invoiceRepo.create(
