@@ -60,20 +60,31 @@
     const modal = document.getElementById('deleteConfirmModal');
     const form = document.getElementById('deleteConfirmForm');
     const nameEl = document.getElementById('deleteConfirmItemName');
-    
+    const btn = document.getElementById('deleteConfirmActionBtn');
+
+    if (form) {
+      form.action = actionUrl || '';
+      form.dataset.submitting = 'false';
+    }
+    if (typeof UIManager !== 'undefined' && btn) UIManager.resetButton(btn);
     if (nameEl) nameEl.textContent = itemName || 'this record';
-    if (form) form.action = actionUrl || '';
 
     if (modal) modal.classList.remove('hidden');
   }
 
   function closeDeleteConfirmModal() {
     const modal = document.getElementById('deleteConfirmModal');
+    const btn = document.getElementById('deleteConfirmActionBtn');
+    const form = document.getElementById('deleteConfirmForm');
     deleteConfirmCallback = null;
+    if (form) form.dataset.submitting = 'false';
+    if (typeof UIManager !== 'undefined' && btn) UIManager.resetButton(btn);
     if (modal) modal.classList.add('hidden');
   }
 
   function executeConfirmedDelete() {
+    const btn = document.getElementById('deleteConfirmActionBtn');
+    if (btn?.disabled) return;
     if (deleteConfirmCallback && typeof deleteConfirmCallback === 'function') {
       const cb = deleteConfirmCallback;
       closeDeleteConfirmModal();
@@ -82,8 +93,11 @@
     }
     const form = document.getElementById('deleteConfirmForm');
     if (form && form.action) {
-      const btn = document.getElementById('deleteConfirmActionBtn');
-      if (btn) {
+      if (form.dataset.submitting === 'true') return;
+      form.dataset.submitting = 'true';
+      if (typeof UIManager !== 'undefined') {
+        UIManager.setButtonLoading(btn, 'Deleting...');
+      } else if (btn) {
         btn.disabled = true;
         btn.innerText = 'Deleting...';
       }

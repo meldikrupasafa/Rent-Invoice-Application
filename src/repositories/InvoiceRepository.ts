@@ -11,13 +11,35 @@ export interface IInvoiceFilterOptions {
 }
 
 export class InvoiceRepository extends BaseRepository<any> {
-  async getNextBillNumber(series: string = 'RNT'): Promise<number> {
+  async getNextBillNumber(series: string = 'RNT', transaction?: any): Promise<number> {
+    if (transaction && this.model.sequelize?.getDialect?.() === 'postgres') {
+      await this.model.sequelize.query('SELECT pg_advisory_xact_lock(hashtext(:lockKey))', {
+        replacements: { lockKey: `invoice_${series}` },
+        transaction
+      });
+    }
+
     const maxRecord = await this.model.findOne({
       where: { series },
+      paranoid: false,
       order: [['billNo', 'DESC']],
-      attributes: ['billNo']
+      attributes: ['billNo'],
+      transaction
     });
-    return (maxRecord && maxRecord.billNo ? maxRecord.billNo : 0) + 1;
+    let nextBill = (maxRecord && maxRecord.billNo ? maxRecord.billNo : 0) + 1;
+
+    while (
+      await this.model.findOne({
+        where: { invoiceNumber: `${series}# ${nextBill}` },
+        paranoid: false,
+        attributes: ['id'],
+        transaction
+      })
+    ) {
+      nextBill += 1;
+    }
+
+    return nextBill;
   }
 
   async findWithDetails(id: string): Promise<any> {

@@ -17,26 +17,39 @@ class UIManager {
 
   static setButtonLoading(button, text = 'Processing...') {
     if (!button) return;
+    if (button.dataset.isLoading !== 'true') {
+      button.dataset.originalHtml = button.innerHTML;
+    }
+    button.dataset.isLoading = 'true';
     button.disabled = true;
-    button.dataset.originalHtml = button.innerHTML;
+    button.setAttribute('aria-disabled', 'true');
+    button.style.pointerEvents = 'none';
     const iconOnly = button.dataset.iconOnly === 'true';
-    button.innerHTML = `
-      <svg class="animate-spin ${iconOnly ? '' : '-ml-1 mr-2 '}h-4 w-4 text-current inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    button.innerHTML = `<span class="inline-flex items-center justify-center gap-1.5">
+      <svg class="animate-spin h-4 w-4 text-current shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
       </svg>
       ${iconOnly ? '' : `<span>${text}</span>`}
-    `;
-    button.classList.add('opacity-75', 'cursor-not-allowed');
+    </span>`;
+    button.classList.add('opacity-60', 'cursor-not-allowed', 'pointer-events-none');
   }
 
   static resetButton(button) {
     if (!button) return;
     button.disabled = false;
+    button.removeAttribute('aria-disabled');
+    button.style.pointerEvents = '';
+    delete button.dataset.isLoading;
     if (button.dataset.originalHtml) {
       button.innerHTML = button.dataset.originalHtml;
     }
-    button.classList.remove('opacity-75', 'cursor-not-allowed');
+    button.classList.remove(
+      'opacity-60',
+      'opacity-75',
+      'cursor-not-allowed',
+      'pointer-events-none'
+    );
   }
 
   static showToast(message, type = 'success') {
@@ -233,7 +246,7 @@ class UIManager {
     loadingText = 'Saving...',
     defaultErrorMessage = 'Failed to save. Please try again.'
   }) {
-    if (!form || form.dataset.submitting === 'true') return;
+    if (!form || form.dataset.submitting === 'true' || submitButton?.disabled) return;
     form.dataset.submitting = 'true';
     if (submitButton) UIManager.setButtonLoading(submitButton, loadingText);
 
@@ -316,6 +329,54 @@ document.addEventListener('DOMContentLoaded', () => {
   } catch (_err) {
     // Ignore invalid or restricted storage
   }
+});
+
+// Capture-phase guard: block duplicate submissions on any mutating form
+document.addEventListener(
+  'submit',
+  (e) => {
+    const form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    const method = (form.getAttribute('method') || form.method || 'GET').toUpperCase();
+    if (method === 'GET' && form.dataset.preventDoubleSubmit !== 'true') return;
+
+    if (form.dataset.submitting === 'true') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+  },
+  true
+);
+
+// Bubble-phase auto-loader: disable submit button & show spinner for standard POST forms
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (!form || form.tagName !== 'FORM' || e.defaultPrevented) return;
+  const method = (form.getAttribute('method') || form.method || 'GET').toUpperCase();
+  if (method === 'GET') return;
+
+  if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
+
+  form.dataset.submitting = 'true';
+  const submitBtn =
+    e.submitter || form.querySelector('button[type="submit"], input[type="submit"]');
+  if (submitBtn) {
+    UIManager.setButtonLoading(submitBtn, submitBtn.dataset.loadingText || 'Saving...');
+  }
+  UIManager.showPageLoader();
+});
+
+// Reset locked forms/buttons if user navigates back via browser bfcache
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  document.querySelectorAll('form[data-submitting="true"]').forEach((form) => {
+    form.dataset.submitting = 'false';
+  });
+  document.querySelectorAll('button[data-is-loading="true"]').forEach((btn) => {
+    UIManager.resetButton(btn);
+  });
+  UIManager.hidePageLoader();
 });
 
 // Global click listeners: Native WhatsApp launcher on mobile & page loader
