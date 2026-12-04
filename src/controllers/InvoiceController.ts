@@ -46,7 +46,11 @@ export class InvoiceController extends BaseController {
 
   async list(req: Request, res: Response, next: NextFunction): Promise<any> {
     try {
-      const { status = 'all', startDate, endDate, search, page = 1 } = req.query;
+      const status = (req.query.status as string) || 'all';
+      const { search, page = 1 } = req.query;
+      const startDate = req.query.startDate ? String(req.query.startDate).trim() : '';
+      const endDate = req.query.endDate ? String(req.query.endDate).trim() : '';
+
       const result = await this.invoiceService.invoiceRepo.getFilteredInvoices({
         status,
         startDate,
@@ -63,8 +67,8 @@ export class InvoiceController extends BaseController {
         page: result.page,
         totalPages: result.totalPages,
         currentStatus: status,
-        startDate: (startDate as string) || '',
-        endDate: (endDate as string) || '',
+        startDate,
+        endDate,
         search: (search as string) || '',
         appBaseUrl: this.getBaseUrl(req),
         whatsAppService: this.whatsAppService,

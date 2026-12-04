@@ -76,6 +76,41 @@ export class DateFormatter {
     d.setHours(23, 59, 59, 999);
     return d;
   }
+
+  /**
+   * Parses YYYY-MM-DD (or any date string) into start-of-day (00:00:00.000) local Date
+   */
+  static parseFilterStart(dateInput: string | Date): Date {
+    if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.trim())) {
+      const [y, m, d] = dateInput.trim().split('-').map(Number);
+      return new Date(y, m - 1, d, 0, 0, 0, 0);
+    }
+    return this.startOfDay(dateInput);
+  }
+
+  /**
+   * Parses YYYY-MM-DD (or any date string) into end-of-day (23:59:59.999) local Date
+   */
+  static parseFilterEnd(dateInput: string | Date): Date {
+    if (typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.trim())) {
+      const [y, m, d] = dateInput.trim().split('-').map(Number);
+      return new Date(y, m - 1, d, 23, 59, 59, 999);
+    }
+    return this.endOfDay(dateInput);
+  }
+
+  /**
+   * Resolves startDate/endDate query parameters, defaulting both to today when omitted
+   */
+  static resolveFilterDates(
+    queryStart: unknown,
+    queryEnd: unknown
+  ): { startDate: string; endDate: string } {
+    const today = this.toInputDate(new Date());
+    const startDate = queryStart !== undefined ? String(queryStart).trim() : today;
+    const endDate = queryEnd !== undefined ? String(queryEnd).trim() : today;
+    return { startDate, endDate };
+  }
 }
 
 module.exports = DateFormatter;
