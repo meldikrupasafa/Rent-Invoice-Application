@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import { BaseRepository } from './BaseRepository';
+const DateFormatter = require('../utils/DateFormatter');
 
 export interface IInvoiceFilterOptions {
   status?: string;
@@ -80,12 +81,15 @@ export class InvoiceRepository extends BaseRepository<any> {
 
     if (startDate && endDate) {
       filter.entryDate = {
-        [Op.between]: [new Date(startDate), new Date(endDate)]
+        [Op.between]: [
+          DateFormatter.parseFilterStart(startDate),
+          DateFormatter.parseFilterEnd(endDate)
+        ]
       };
     } else if (startDate) {
-      filter.entryDate = { [Op.gte]: new Date(startDate) };
+      filter.entryDate = { [Op.gte]: DateFormatter.parseFilterStart(startDate) };
     } else if (endDate) {
-      filter.entryDate = { [Op.lte]: new Date(endDate) };
+      filter.entryDate = { [Op.lte]: DateFormatter.parseFilterEnd(endDate) };
     }
 
     const include: any[] = [

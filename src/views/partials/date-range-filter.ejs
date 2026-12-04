@@ -1,0 +1,129 @@
+<%
+  const filterAction = typeof actionPath !== 'undefined' ? actionPath : '/deliveries';
+  const safeStatus = typeof currentStatus !== 'undefined' ? currentStatus : 'pending';
+  const safeStart = typeof startDate !== 'undefined' ? startDate : '';
+  const safeEnd = typeof endDate !== 'undefined' ? endDate : '';
+  const safeLabel = typeof rightLabel !== 'undefined' ? rightLabel : '';
+  const showPills = !(typeof hideStatusPills !== 'undefined' && hideStatusPills);
+  const safeSearch = typeof searchValue !== 'undefined' ? searchValue : '';
+  const extraSearchQuery = safeSearch ? `&search=${encodeURIComponent(safeSearch)}` : '';
+  const statusQuery = `&startDate=${encodeURIComponent(safeStart)}&endDate=${encodeURIComponent(safeEnd)}${extraSearchQuery}`;
+  const todayIso = typeof DateFormatter !== 'undefined' ? DateFormatter.toInputDate(new Date()) : '';
+  const isShowingAllDates = !safeStart && !safeEnd;
+  const toggleHref = !isShowingAllDates
+    ? `${filterAction}?status=${encodeURIComponent(safeStatus)}&startDate=&endDate=${extraSearchQuery}`
+    : todayIso
+      ? `${filterAction}?status=${encodeURIComponent(safeStatus)}&startDate=${encodeURIComponent(todayIso)}&endDate=${encodeURIComponent(todayIso)}${extraSearchQuery}`
+      : '';
+  const toggleLabel = !isShowingAllDates ? 'All Dates' : 'Today';
+  const toggleTitle = !isShowingAllDates ? 'Show all dates' : "Filter to today's date";
+  const toggleClass = !isShowingAllDates
+    ? 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200';
+%>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+  <% if (showPills) { %>
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a
+          href="<%= filterAction %>?status=pending<%= statusQuery %>"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors <%= safeStatus === 'pending' ? 'bg-brand-800 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>"
+        >
+          Pending only
+        </a>
+        <a
+          href="<%= filterAction %>?status=all<%= statusQuery %>"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors <%= safeStatus === 'all' ? 'bg-brand-800 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>"
+        >
+          All
+        </a>
+      </div>
+
+      <div class="flex items-center gap-2 lg:hidden">
+        <% if (safeLabel) { %>
+          <span class="hidden sm:inline text-[11px] text-slate-400 font-medium"><%= safeLabel %></span>
+        <% } %>
+        <% if (toggleHref) { %>
+          <a href="<%= toggleHref %>" title="<%= toggleTitle %>" class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 transition-colors <%= toggleClass %>"><%= toggleLabel %></a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+
+  <form
+    action="<%= filterAction %>"
+    method="GET"
+    class="w-full lg:w-auto flex flex-col sm:flex-row sm:items-center gap-2 <%= showPills ? '' : 'justify-between' %>"
+  >
+    <input type="hidden" name="status" value="<%= safeStatus %>">
+    <% if (safeSearch) { %>
+      <input type="hidden" name="search" value="<%= safeSearch %>">
+    <% } %>
+
+    <% if (!showPills) { %>
+      <div class="flex items-center justify-between gap-2 sm:hidden">
+        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Filter by Date</span>
+        <% if (toggleHref) { %>
+          <a href="<%= toggleHref %>" title="<%= toggleTitle %>" class="px-3 py-1 rounded-xl text-[11px] font-bold shrink-0 transition-colors <%= toggleClass %>"><%= toggleLabel %></a>
+        <% } %>
+      </div>
+    <% } %>
+
+    <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 flex-1 lg:flex-initial">
+      <label class="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 bg-slate-50 border border-slate-200 focus-within:border-brand-800 focus-within:ring-1 focus-within:ring-brand-800/20 rounded-xl px-2.5 py-1.5 min-w-0 cursor-pointer transition-all">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 leading-none mb-0.5 sm:mb-0">From</span>
+        <input
+          type="date"
+          name="startDate"
+          value="<%= safeStart %>"
+          aria-label="From date"
+          onchange="syncAndSubmitDateFilter(this.form, 'start')"
+          class="w-full sm:w-[122px] bg-transparent text-xs font-bold text-slate-800 outline-hidden cursor-pointer leading-tight"
+        >
+      </label>
+
+      <label class="flex flex-col sm:flex-row sm:items-center sm:gap-1.5 bg-slate-50 border border-slate-200 focus-within:border-brand-800 focus-within:ring-1 focus-within:ring-brand-800/20 rounded-xl px-2.5 py-1.5 min-w-0 cursor-pointer transition-all">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 leading-none mb-0.5 sm:mb-0">To</span>
+        <input
+          type="date"
+          name="endDate"
+          value="<%= safeEnd %>"
+          min="<%= safeStart %>"
+          aria-label="To date"
+          onchange="syncAndSubmitDateFilter(this.form, 'end')"
+          class="w-full sm:w-[122px] bg-transparent text-xs font-bold text-slate-800 outline-hidden cursor-pointer leading-tight"
+        >
+      </label>
+    </div>
+
+    <% if (toggleHref) { %>
+      <div class="<%= showPills ? 'hidden lg:flex' : 'hidden sm:flex' %> items-center shrink-0">
+        <a href="<%= toggleHref %>" title="<%= toggleTitle %>" class="px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition-colors <%= toggleClass %>"><%= toggleLabel %></a>
+      </div>
+    <% } %>
+  </form>
+</div>
+
+<script>
+  function syncAndSubmitDateFilter(form, changedField) {
+    if (!form) return;
+    const startInput = form.querySelector('input[name="startDate"]');
+    const endInput = form.querySelector('input[name="endDate"]');
+    if (startInput && endInput) {
+      if (changedField === 'start' && startInput.value) {
+        endInput.min = startInput.value;
+        if (endInput.value && endInput.value < startInput.value) {
+          endInput.value = startInput.value;
+        }
+      } else if (changedField === 'end' && endInput.value && startInput.value) {
+        if (endInput.value < startInput.value) {
+          startInput.value = endInput.value;
+        }
+      }
+    }
+    if (typeof UIManager !== 'undefined') {
+      UIManager.showPageLoader();
+    }
+    form.submit();
+  }
+</script>

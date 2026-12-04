@@ -1,6 +1,7 @@
 import { Op } from 'sequelize';
 import { BaseService } from './BaseService';
 import { NotFoundError } from '../utils/AppError';
+const DateFormatter = require('../utils/DateFormatter');
 
 export class ReturnService extends BaseService<any> {
   private invoiceItemModel: any;
@@ -31,12 +32,15 @@ export class ReturnService extends BaseService<any> {
 
     if (startDate && endDate) {
       itemFilter.returnDateTime = {
-        [Op.between]: [new Date(startDate), new Date(endDate)]
+        [Op.between]: [
+          DateFormatter.parseFilterStart(startDate),
+          DateFormatter.parseFilterEnd(endDate)
+        ]
       };
     } else if (startDate) {
-      itemFilter.returnDateTime = { [Op.gte]: new Date(startDate) };
+      itemFilter.returnDateTime = { [Op.gte]: DateFormatter.parseFilterStart(startDate) };
     } else if (endDate) {
-      itemFilter.returnDateTime = { [Op.lte]: new Date(endDate) };
+      itemFilter.returnDateTime = { [Op.lte]: DateFormatter.parseFilterEnd(endDate) };
     }
 
     const items = await this.invoiceItemModel.findAll({

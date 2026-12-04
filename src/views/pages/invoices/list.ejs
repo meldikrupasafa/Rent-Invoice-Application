@@ -1,21 +1,24 @@
 <div class="space-y-4">
   <!-- Top Filter Pills & Status Bar -->
   <div class="bg-white p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-3">
+    <%
+      const invDateQuery = `&startDate=${encodeURIComponent(startDate || '')}&endDate=${encodeURIComponent(endDate || '')}${search ? `&search=${encodeURIComponent(search)}` : ''}`;
+    %>
     <div class="flex items-center justify-between gap-2 overflow-x-auto pb-1">
       <div class="flex gap-1.5 shrink-0">
-        <a href="/invoices?status=all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'all' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
+        <a href="/invoices?status=all<%= invDateQuery %>" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'all' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
           All
         </a>
-        <a href="/invoices?status=active" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'active' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
+        <a href="/invoices?status=active<%= invDateQuery %>" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'active' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
           Active
         </a>
-        <a href="/invoices?status=booked" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'booked' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
+        <a href="/invoices?status=booked<%= invDateQuery %>" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'booked' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
           Booked
         </a>
-        <a href="/invoices?status=delivered" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'delivered' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
+        <a href="/invoices?status=delivered<%= invDateQuery %>" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'delivered' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
           Delivered
         </a>
-        <a href="/invoices?status=returned" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'returned' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
+        <a href="/invoices?status=returned<%= invDateQuery %>" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'returned' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
           Returned
         </a>
       </div>
@@ -25,6 +28,16 @@
         <span>New Invoice</span>
       </a>
     </div>
+
+    <%- include('../../partials/date-range-filter', {
+      actionPath: '/invoices',
+      currentStatus,
+      startDate,
+      endDate,
+      hideStatusPills: true,
+      searchValue: search,
+      DateFormatter
+    }) %>
 
     <!-- Summary Box (Responsive 3 Columns) -->
     <div class="grid grid-cols-3 gap-2 sm:gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-100 text-center">
