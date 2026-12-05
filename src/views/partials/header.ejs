@@ -76,16 +76,16 @@
 
 <!-- Mobile Navigation Drawer (Off-canvas sidebar on mobile screens) -->
 <div id="mobileDrawer" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden transition-all duration-300 lg:hidden" onclick="if(event.target === this) this.classList.add('hidden')">
-  <div class="bg-white w-72 h-full shadow-2xl p-5 flex flex-col justify-between">
-    <div>
-      <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+  <div class="bg-white w-72 h-full shadow-2xl p-5 flex flex-col justify-between overflow-y-auto">
+    <div class="min-h-0 flex flex-col flex-1">
+      <div class="flex items-center gap-3 pb-4 border-b border-slate-100 shrink-0">
         <img src="/assets/logo.jpg" alt="Logo" class="w-12 h-12 rounded-full border-2 border-gold-400 object-cover shadow-sm">
         <div>
           <h2 class="font-bold text-slate-800 text-sm">MELDI KRUPA SAFA</h2>
           <p class="text-xs text-slate-500">Botad, Gujarat</p>
         </div>
       </div>
-      <nav class="mt-4 space-y-1">
+      <nav class="mt-4 space-y-1 flex-1 min-h-0 overflow-y-auto pr-1">
         <a href="/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-800">
           <span>🏠</span> Home Dashboard
         </a>
@@ -116,7 +116,20 @@
       </nav>
     </div>
 
-    <div class="pt-4 border-t border-slate-100">
+    <div class="pt-4 border-t border-slate-100 space-y-2">
+      <div data-pwa-install-wrap class="hidden">
+        <button
+          type="button"
+          data-pwa-install-btn
+          onclick="window.pwaInstaller?.triggerInstall()"
+          class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-bold text-brand-800 bg-brand-50 hover:bg-brand-100 border border-brand-200 cursor-pointer"
+        >
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          <span>Install App</span>
+        </button>
+      </div>
       <a href="/auth/logout" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
         Sign Out

@@ -1,5 +1,32 @@
+<%
+  const isEdit = typeof invoice !== 'undefined' && invoice;
+  const editSubTotal = isEdit ? parseFloat(invoice.subTotal) || 0 : 0;
+  const editDiscountAmt = isEdit ? parseFloat(invoice.discountValue) || 0 : 0;
+  const editDiscountType = isEdit && invoice.discountType === 'percentage' ? 'percentage' : 'fixed';
+  const editDiscountInput = isEdit
+    ? (editDiscountType === 'percentage' && editSubTotal > 0
+        ? parseFloat(((editDiscountAmt / editSubTotal) * 100).toFixed(2))
+        : editDiscountAmt)
+    : 0;
+  const prefilledItems = isEdit && Array.isArray(invoice.items)
+    ? invoice.items.map((item) => ({
+        id: item.id,
+        productId: item.productId || '',
+        productCodeSnapshot: item.productCodeSnapshot || '',
+        productNameSnapshot: item.productNameSnapshot || '',
+        photoSnapshot: item.photoSnapshot || '/assets/logo.jpg',
+        deliveryDateTime: DateFormatter.toInputDateTime(item.deliveryDateTime),
+        returnDateTime: DateFormatter.toInputDateTime(item.returnDateTime),
+        description: item.description || '',
+        quantity: parseInt(item.quantity, 10) || 1,
+        rate: parseFloat(item.rate) || 0,
+        itemStatus: item.itemStatus || 'booked',
+        remarks: item.remarks || ''
+      }))
+    : [];
+%>
 <div class="space-y-4">
-  <form id="rentInvoiceForm" action="/invoices/new" method="POST" onsubmit="return handleInvoiceSubmit(event)">
+  <form id="rentInvoiceForm" action="<%= isEdit ? `/invoices/edit/${invoice.id}` : '/invoices/new' %>" method="POST" onsubmit="return handleInvoiceSubmit(event)">
     
     <!-- Responsive 2-Column Split: Form on Left, Sticky Summary on Right on Desktop -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -32,7 +59,7 @@
               <select id="customerIdSelect" name="customerId" required class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
                 <option value="">Select Customer or Add New by Plus click</option>
                 <% customers.forEach(c => { %>
-                  <option value="<%= c.id %>"><%= c.fullName %> - <%= c.mobilePrimary %> (<%= c.billingAddress || 'botad' %>)</option>
+                  <option value="<%= c.id %>" <%= (isEdit && String(invoice.customerId) === String(c.id)) ? 'selected' : '' %>><%= c.fullName %> - <%= c.mobilePrimary %> (<%= c.billingAddress || 'botad' %>)</option>
                 <% }) %>
               </select>
               <button 
@@ -49,7 +76,7 @@
           <!-- Notes / Event Description -->
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Wedding / Event Notes</label>
-            <input type="text" name="notes" placeholder="e.g. Wedding Groom Safa set, Haldi function ceremony" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-hidden">
+            <input type="text" name="notes" value="<%= isEdit && invoice.notes ? invoice.notes : '' %>" placeholder="e.g. Wedding Groom Safa set, Haldi function ceremony" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-hidden">
           </div>
         </div>
 
@@ -107,8 +134,8 @@
                   name="discountType" 
                   class="bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 border-r border-slate-200 outline-hidden cursor-pointer hover:bg-slate-200 transition-colors shrink-0"
                 >
-                  <option value="fixed">₹</option>
-                  <option value="percentage">%</option>
+                  <option value="fixed" <%= editDiscountType === 'fixed' ? 'selected' : '' %>>₹</option>
+                  <option value="percentage" <%= editDiscountType === 'percentage' ? 'selected' : '' %>>%</option>
                 </select>
                 <input 
                   type="number" 
@@ -116,7 +143,7 @@
                   min="0"
                   id="discountValueInput" 
                   name="discountValue" 
-                  value="0" 
+                  value="<%= editDiscountInput %>" 
                   placeholder="0.00" 
                   onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
                   oninput="if(this.value < 0) this.value = 0;"
@@ -131,10 +158,10 @@
             <div class="shrink-0">
               <span class="text-xs font-semibold text-slate-600 block leading-tight">Advance</span>
               <select name="paymentMode" id="paymentModeSelect" class="text-[10px] font-bold text-slate-500 bg-transparent border-0 p-0 cursor-pointer hover:text-slate-700">
-                <option value="CASH IN HAND">CASH IN HAND</option>
-                <option value="BANK AC">BANK AC</option>
-                <option value="UPI">UPI</option>
-                <option value="RAZORPAY">RAZORPAY</option>
+                <option value="CASH IN HAND" <%= (!isEdit || invoice.paymentMode === 'CASH IN HAND') ? 'selected' : '' %>>CASH IN HAND</option>
+                <option value="BANK AC" <%= (isEdit && invoice.paymentMode === 'BANK AC') ? 'selected' : '' %>>BANK AC</option>
+                <option value="UPI" <%= (isEdit && invoice.paymentMode === 'UPI') ? 'selected' : '' %>>UPI</option>
+                <option value="RAZORPAY" <%= (isEdit && invoice.paymentMode === 'RAZORPAY') ? 'selected' : '' %>>RAZORPAY</option>
               </select>
             </div>
             <div class="flex items-center flex-1 max-w-[210px] justify-end">
@@ -144,7 +171,7 @@
                 min="0"
                 id="advanceAmountInput" 
                 name="advanceAmount" 
-                value="0" 
+                value="<%= isEdit ? parseFloat(invoice.advanceAmount || 0) : 0 %>" 
                 placeholder="0.00" 
                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
                 oninput="if(this.value < 0) this.value = 0;"
@@ -168,7 +195,7 @@
                 min="0"
                 id="depositAmountInput" 
                 name="depositAmount" 
-                value="0" 
+                value="<%= isEdit ? parseFloat(invoice.depositAmount || 0) : 0 %>" 
                 placeholder="0.00" 
                 onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();"
                 oninput="if(this.value < 0) this.value = 0;"
@@ -183,7 +210,7 @@
                   min="0" 
                   id="depositReceivedInput" 
                   name="depositReceived" 
-                  value="0" 
+                  value="<%= isEdit ? parseFloat(invoice.depositReceived || 0) : 0 %>" 
                   onkeydown="if(event.key === '-' || event.key === 'e' || event.key === 'E') event.preventDefault();" 
                   oninput="if(this.value < 0) this.value = 0;" 
                   class="w-16 px-1.5 py-0.5 border border-slate-200 rounded-lg bg-white font-bold text-right text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden"
@@ -201,16 +228,16 @@
 
           <!-- Action Buttons -->
           <div class="flex gap-3 pt-2">
-            <a href="/invoices" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs text-center transition-all">
+            <a href="<%= isEdit ? `/invoices/view/${invoice.id}` : '/invoices' %>" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs text-center transition-all">
               Cancel
             </a>
             <button 
               type="submit" 
               id="saveInvoiceBtn" 
-              data-loading-text="Saving Invoice..."
-              class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs text-center transition-all shadow-md active:scale-98 flex items-center justify-center gap-1.5"
+              data-loading-text="<%= isEdit ? 'Updating Invoice...' : 'Saving Invoice...' %>"
+              class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs text-center transition-all shadow-md active:scale-98 flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <span>Save Invoice</span>
+              <span><%= isEdit ? 'Update Invoice' : 'Save Invoice' %></span>
             </button>
           </div>
         </div>
@@ -227,7 +254,7 @@
 <div id="addItemModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 hidden" onclick="if(event.target === this) closeAddItemModal()">
   <div class="bg-white w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-      <h3 class="text-sm font-bold text-slate-800">Add Item to Add</h3>
+      <h3 id="itemModalTitle" class="text-sm font-bold text-slate-800">Add Item to Invoice</h3>
       <button type="button" onclick="closeAddItemModal()" class="text-slate-400 hover:text-slate-600 p-1">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
       </button>
@@ -323,7 +350,7 @@
       <button type="button" onclick="closeAddItemModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">
         Cancel
       </button>
-      <button type="button" onclick="addModalItemToInvoice()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md">
+      <button type="button" id="itemModalSaveBtn" onclick="addModalItemToInvoice()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md cursor-pointer">
         Add Item
       </button>
     </div>
@@ -334,13 +361,30 @@
   let calc;
   let modalAvailableStock = null;
   let checkAvailDebounce = null;
+  let editingItemIndex = null;
+  const CURRENT_EDIT_INVOICE_ID = <%- JSON.stringify(isEdit ? invoice.id : null) %>;
+  const INITIAL_INVOICE_ITEMS = <%- JSON.stringify(prefilledItems) %>;
 
   document.addEventListener('DOMContentLoaded', () => {
     calc = new InvoiceCalculator();
     window.calc = calc;
+    if (Array.isArray(INITIAL_INVOICE_ITEMS) && INITIAL_INVOICE_ITEMS.length > 0) {
+      calc.loadItems(INITIAL_INVOICE_ITEMS);
+    }
   });
 
   function openAddItemModal() {
+    editingItemIndex = null;
+    const titleEl = document.getElementById('itemModalTitle');
+    const saveBtn = document.getElementById('itemModalSaveBtn');
+    if (titleEl) titleEl.innerText = 'Add Item to Invoice';
+    if (saveBtn) saveBtn.innerText = 'Add Item';
+
+    const descEl = document.getElementById('modalDescription');
+    const qtyEl = document.getElementById('modalQuantity');
+    if (descEl) descEl.value = '';
+    if (qtyEl) qtyEl.value = 1;
+
     document.getElementById('addItemModal').classList.remove('hidden');
     const select = document.getElementById('modalProductId');
 
@@ -370,6 +414,48 @@
     } else {
       checkModalAvailability();
     }
+  }
+
+  function openEditItemModal(index) {
+    if (!window.calc || !window.calc.items[index]) return;
+    const item = window.calc.items[index];
+    editingItemIndex = index;
+
+    const titleEl = document.getElementById('itemModalTitle');
+    const saveBtn = document.getElementById('itemModalSaveBtn');
+    if (titleEl) titleEl.innerText = 'Edit Invoice Item';
+    if (saveBtn) saveBtn.innerText = 'Update Item';
+
+    const select = document.getElementById('modalProductId');
+    if (select) {
+      select.value = item.productId || '';
+    }
+    const selected = select?.options[select.selectedIndex];
+    document.getElementById('modalItemCode').innerText =
+      (item.productCodeSnapshot || selected?.dataset?.shortcode || '') +
+      (item.productNameSnapshot || selected?.dataset?.title ? ' - ' + (item.productNameSnapshot || selected?.dataset?.title) : '');
+    document.getElementById('modalItemPhoto').src =
+      item.photoSnapshot || selected?.dataset?.photo || '/assets/logo.jpg';
+
+    const dInput = document.getElementById('modalDeliveryDate');
+    const rInput = document.getElementById('modalReturnDate');
+    if (dInput) dInput.value = item.deliveryDateTime ? item.deliveryDateTime.slice(0, 16) : '';
+    if (rInput) {
+      rInput.value = item.returnDateTime ? item.returnDateTime.slice(0, 16) : '';
+      if (dInput?.value) rInput.min = dInput.value;
+    }
+
+    const descEl = document.getElementById('modalDescription');
+    const qtyEl = document.getElementById('modalQuantity');
+    const rateEl = document.getElementById('modalRate');
+    if (descEl) descEl.value = item.description || '';
+    if (qtyEl) qtyEl.value = item.quantity || 1;
+    if (rateEl) rateEl.value = item.rate || 0;
+
+    calculateModalTotal();
+    validateModalDates();
+    document.getElementById('addItemModal').classList.remove('hidden');
+    checkModalAvailability();
   }
 
   function handleModalDeliveryDateChange() {
@@ -485,7 +571,8 @@
     clearTimeout(checkAvailDebounce);
     checkAvailDebounce = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/availability?productId=${encodeURIComponent(productId)}&deliveryDate=${encodeURIComponent(dDate)}&returnDate=${encodeURIComponent(rDate)}&quantity=1`);
+        const excludeQuery = CURRENT_EDIT_INVOICE_ID ? `&excludeInvoiceId=${encodeURIComponent(CURRENT_EDIT_INVOICE_ID)}` : '';
+        const res = await fetch(`/api/availability?productId=${encodeURIComponent(productId)}&deliveryDate=${encodeURIComponent(dDate)}&returnDate=${encodeURIComponent(rDate)}&quantity=1${excludeQuery}`);
         if (res.ok) {
           const json = await res.json();
           const data = json.data || json;
@@ -616,6 +703,15 @@
     };
 
     if (window.calc) {
+      if (editingItemIndex !== null && window.calc.items[editingItemIndex]) {
+        window.calc.updateItem(editingItemIndex, item);
+        closeAddItemModal();
+        editingItemIndex = null;
+        if (typeof UIManager !== 'undefined') {
+          UIManager.showToast(`Updated ${item.productCodeSnapshot} (${qty}x)`, 'success');
+        }
+        return;
+      }
       window.calc.addItem(item);
     }
     closeAddItemModal();
@@ -684,12 +780,13 @@
     const originalBtnContent = submitBtn ? submitBtn.innerHTML : 'Save Invoice';
     if (form) form.dataset.submitting = 'true';
 
+    const loadingLabel = CURRENT_EDIT_INVOICE_ID ? 'Updating Invoice...' : 'Saving Invoice...';
     if (typeof UIManager !== 'undefined') {
-      UIManager.setButtonLoading(submitBtn, 'Saving Invoice...');
+      UIManager.setButtonLoading(submitBtn, loadingLabel);
     } else if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.style.pointerEvents = 'none';
-      submitBtn.innerText = 'Saving Invoice...';
+      submitBtn.innerText = loadingLabel;
     }
 
     try {
@@ -697,7 +794,7 @@
       const payload = Object.fromEntries(formData.entries());
       payload.items = window.calc.items;
 
-      const response = await fetch('/invoices/new', {
+      const response = await fetch(form.action || '/invoices/new', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -710,8 +807,12 @@
       const data = await response.json().catch(() => ({}));
 
       if (response.ok && (data.success || data.data?.redirectUrl || data.redirectUrl)) {
+        const successMsg = data.message || (CURRENT_EDIT_INVOICE_ID ? 'Invoice updated successfully!' : 'Saved Successfully');
         if (typeof UIManager !== 'undefined') {
-          UIManager.showToast('Saved Successfully', 'success');
+          try {
+            sessionStorage.setItem('agy_pending_toast', JSON.stringify({ message: successMsg, type: 'success' }));
+          } catch (_err) {}
+          UIManager.showToast(successMsg, 'success');
         }
         const dest = data.redirectUrl || data.data?.redirectUrl || '/invoices';
         window.location.href = dest;
