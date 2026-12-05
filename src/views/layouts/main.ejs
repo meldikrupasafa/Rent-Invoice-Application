@@ -29,7 +29,7 @@
 </head>
 
 <body
-  class="min-h-full font-sans antialiased text-slate-800 bg-slate-100 flex flex-col overflow-x-hidden selection:bg-brand-800 selection:text-white">
+  class="min-h-full font-sans antialiased text-slate-800 bg-slate-100 flex flex-col overflow-x-clip selection:bg-brand-800 selection:text-white">
 
   <!-- Loaders, Toasts & Modals -->
   <%- include('../partials/loaders') %>
@@ -38,16 +38,16 @@
         <%- include('../partials/modal-camera') %>
 
           <% if (typeof user !=='undefined' && user) { %>
-            <!-- Authenticated Hybrid Shell: Desktop Sidebar + Responsive Content -->
-            <div class="min-h-screen flex flex-col lg:flex-row bg-slate-100 max-w-full overflow-x-hidden">
+            <!-- Authenticated Hybrid Shell: Desktop Fixed-Viewport Sidebar + Responsive Content -->
+            <div class="min-h-screen flex flex-col lg:flex-row bg-slate-100 max-w-full overflow-x-clip">
 
               <!-- Desktop Sidebar (Visible only on lg: screens >= 1024px) -->
               <aside
-                class="hidden lg:flex flex-col w-64 xl:w-72 bg-white border-r border-slate-200 min-h-screen sticky top-0 shrink-0 z-30 shadow-xs">
+                class="hidden lg:flex flex-col w-64 xl:w-72 bg-white border-r border-slate-200 lg:sticky lg:top-0 lg:h-screen shrink-0 z-30 shadow-xs">
 
                 <!-- Brand Header in Sidebar -->
                 <div
-                  class="p-5 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-brand-900 to-brand-800 text-white">
+                  class="p-4 border-b border-slate-100 flex items-center gap-3 bg-gradient-to-r from-brand-900 to-brand-800 text-white shrink-0">
                   <img src="/assets/logo.jpg" alt="Logo"
                     class="w-10 h-10 rounded-full border-2 border-gold-400 object-cover shadow-md shrink-0">
                   <div class="min-w-0">
@@ -57,64 +57,77 @@
                 </div>
 
                 <!-- Sidebar Navigation -->
-                <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <nav class="flex-1 min-h-0 p-2.5 space-y-0.5 overflow-y-auto">
                   <a href="/dashboard"
-                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/dashboard' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/dashboard' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
                     <span class="text-base">🏠</span>
                     <span>Home Dashboard</span>
                   </a>
 
                   <a href="/invoices"
-                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all <%= currentPath.startsWith('/invoices') ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs transition-all <%= currentPath.startsWith('/invoices') ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
                     <span class="text-base">🧾</span>
                     <span>Rent Invoices</span>
                   </a>
 
                   <a href="/products"
-                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all <%= currentPath.startsWith('/products') ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs transition-all <%= currentPath.startsWith('/products') ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
                     <span class="text-base">📦</span>
                     <span>Products Catalog</span>
                   </a>
 
                   <a href="/deliveries"
-                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/deliveries' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/deliveries' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
                     <span class="text-base">🚚</span>
                     <span>Deliveries & Pickups</span>
                   </a>
 
                   <a href="/returns"
-                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/returns' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/returns' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
                     <span class="text-base">🔄</span>
                     <span>Returns & Deposits</span>
                   </a>
 
                   <a href="/receipts/new"
-                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all <%= currentPath.startsWith('/receipts') ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs transition-all <%= currentPath.startsWith('/receipts') ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
                     <span class="text-base">💵</span>
                     <span>Receive Payment (UPI)</span>
                   </a>
 
                   <a href="/customers"
-                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all <%= currentPath.startsWith('/customers') ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs transition-all <%= currentPath.startsWith('/customers') ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
                     <span class="text-base">👥</span>
                     <span>Customers Register</span>
                   </a>
 
                   <a href="/expenses"
-                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/expenses' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/expenses' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
                     <span class="text-base">📉</span>
                     <span>Expenses</span>
                   </a>
 
                   <a href="/settings"
-                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/settings' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
+                    class="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-xs transition-all <%= currentPath === '/settings' ? 'bg-brand-50 text-brand-800 font-bold shadow-2xs' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900' %>">
                     <span class="text-base">⚙️</span>
                     <span>Business Settings</span>
                   </a>
                 </nav>
 
-                <!-- Quick Action "Create Rent Invoice" in Sidebar -->
-                <div class="p-3 border-t border-slate-100">
+                <!-- Quick Action "Create Rent Invoice" & Optional Install App in Sidebar -->
+                <div class="p-3 border-t border-slate-100 space-y-2 shrink-0 bg-white">
+                  <div data-pwa-install-wrap class="hidden">
+                    <button
+                      type="button"
+                      data-pwa-install-btn
+                      onclick="window.pwaInstaller?.triggerInstall()"
+                      class="w-full py-2 bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-98"
+                    >
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                      </svg>
+                      <span>Install App</span>
+                    </button>
+                  </div>
                   <a href="/invoices/new"
                     class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-xs transition-all active:scale-98">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -125,7 +138,7 @@
                 </div>
 
                 <!-- User Profile & Sign Out in Sidebar -->
-                <div class="p-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                <div class="p-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between shrink-0">
                   <div class="flex items-center gap-2.5 min-w-0">
                     <div
                       class="w-8 h-8 rounded-full bg-brand-800 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
@@ -181,10 +194,10 @@
               <% } %>
 
                 <!-- Client-Side Architecture Scripts -->
-                <script src="/js/classes/PWAInstaller.js"></script>
+                <script src="/js/classes/PWAInstaller.js?v=2"></script>
                 <script src="/js/classes/UIManager.js?v=6"></script>
                 <script src="/js/classes/UpiQrModal.js"></script>
-                <script src="/js/classes/InvoiceCalculator.js"></script>
+                <script src="/js/classes/InvoiceCalculator.js?v=3"></script>
                 <script src="/js/classes/CameraManager.js"></script>
                 <script src="/js/app.js?v=2"></script>
 </body>

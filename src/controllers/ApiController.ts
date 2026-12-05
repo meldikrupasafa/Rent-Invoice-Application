@@ -25,12 +25,13 @@ export class ApiController extends BaseController {
 
   async checkAvailability(req: Request, res: Response, next: NextFunction): Promise<any> {
     try {
-      const { productId, deliveryDate, returnDate, quantity = 1 } = req.query;
+      const { productId, deliveryDate, returnDate, quantity = 1, excludeInvoiceId } = req.query;
       const result = await this.inventoryService.checkAvailability(
         productId as string,
         deliveryDate as string,
         returnDate as string,
-        quantity as any
+        quantity as any,
+        excludeInvoiceId ? String(excludeInvoiceId) : undefined
       );
       return this.jsonOk(res, result);
     } catch (err) {

@@ -155,6 +155,9 @@
                   <a href="/invoices/view/<%= inv.id %>" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50">
                     <span>📄</span> View Rent Invoice
                   </a>
+                  <a href="/invoices/edit/<%= inv.id %>" class="flex items-center gap-2 px-4 py-2 hover:bg-slate-50 text-brand-800 font-bold">
+                    <span>✏️</span> Edit Rent Invoice
+                  </a>
                   <button type="button" onclick="document.getElementById('menu-<%= inv.id %>').classList.add('hidden'); UIManager.shareInvoicePdf('<%= inv.id %>', '<%= inv.invoiceNumber || ((inv.series || 'RNT') + '#' + inv.billNo) %>', <%= JSON.stringify(waShareUrl) %>)" class="w-full text-left flex items-center gap-2 px-4 py-2 hover:bg-emerald-50 text-emerald-700 cursor-pointer">
                     <span>📎</span> Send PDF on WhatsApp
                   </button>

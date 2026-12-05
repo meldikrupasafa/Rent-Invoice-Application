@@ -16,7 +16,8 @@ export class InventoryService extends BaseService<any> {
     productId: string,
     deliveryDate: string | Date,
     returnDate: string | Date,
-    requestedQty: number | string = 1
+    requestedQty: number | string = 1,
+    excludeInvoiceId?: string
   ): Promise<any> {
     const product = await this.productRepo.findById(productId);
     if (!product) {
@@ -50,15 +51,17 @@ export class InventoryService extends BaseService<any> {
       throw new BadRequestError('Return date & time must be after delivery date & time.');
     }
 
+    const overlappingWhere: any = {
+      productId,
+      itemStatus: { [Op.in]: ['booked', 'ready', 'delivered'] },
+      [Op.and]: [{ deliveryDateTime: { [Op.lte]: rDate } }, { returnDateTime: { [Op.gte]: dDate } }]
+    };
+    if (excludeInvoiceId) {
+      overlappingWhere.invoiceId = { [Op.ne]: excludeInvoiceId };
+    }
+
     const overlappingItems = await this.invoiceItemModel.findAll({
-      where: {
-        productId,
-        itemStatus: { [Op.in]: ['booked', 'ready', 'delivered'] },
-        [Op.and]: [
-          { deliveryDateTime: { [Op.lte]: rDate } },
-          { returnDateTime: { [Op.gte]: dDate } }
-        ]
-      },
+      where: overlappingWhere,
       include: [{ association: 'invoice', include: [{ association: 'customer' }] }]
     });
 

@@ -20,6 +20,12 @@ export class InvoiceRouter {
       ValidationMiddleware.validate(InvoiceValidator.createSchema),
       invoiceController.create
     );
+    router.get('/edit/:id', invoiceController.showEditForm);
+    router.post(
+      '/edit/:id',
+      ValidationMiddleware.validate(InvoiceValidator.createSchema),
+      invoiceController.update
+    );
     router.get('/view/:id', invoiceController.view);
     router.post('/delete/:id', invoiceController.delete);
     router.get('/whatsapp/:id', invoiceController.shareOnWhatsApp);

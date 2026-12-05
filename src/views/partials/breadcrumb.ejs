@@ -17,6 +17,9 @@
         } else if (currentPath === '/invoices/new') {
           items.push({ label: 'Invoices', url: '/invoices' });
           items.push({ label: 'New Invoice', url: null });
+        } else if (currentPath.startsWith('/invoices/edit/')) {
+          items.push({ label: 'Invoices', url: '/invoices' });
+          items.push({ label: typeof title !== 'undefined' ? title : 'Edit Invoice', url: null });
         } else if (currentPath.startsWith('/invoices/view/')) {
           items.push({ label: 'Invoices', url: '/invoices' });
           const invoiceTitle = typeof title !== 'undefined' && title ? title.replace(/^Invoice\s+/i, '').trim() : 'View Invoice';

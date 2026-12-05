@@ -23,6 +23,22 @@ class InvoiceCalculator {
     this.recalculate();
   }
 
+  loadItems(initialItems = []) {
+    this.items = Array.isArray(initialItems) ? initialItems : [];
+    this.renderItemsList();
+    this.recalculate();
+  }
+
+  updateItem(index, updatedItem) {
+    if (!this.items[index]) return;
+    this.items[index] = {
+      ...this.items[index],
+      ...updatedItem
+    };
+    this.renderItemsList();
+    this.recalculate();
+  }
+
   removeItem(index) {
     if (!this.items[index]) return;
     const item = this.items[index];
@@ -64,6 +80,16 @@ class InvoiceCalculator {
     }
   }
 
+  formatItemDateTime(val) {
+    if (!val) return '';
+    const str = String(val);
+    const m = str.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (m) {
+      return `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}`;
+    }
+    return str.replace('T', ' ');
+  }
+
   renderItemsList() {
     const container = document.getElementById('itemsContainer');
     if (!container) return;
@@ -80,26 +106,36 @@ class InvoiceCalculator {
     container.innerHTML = this.items
       .map(
         (item, idx) => `
-      <div class="bg-white p-3 rounded-xl border border-slate-100 shadow-2xs flex gap-3 items-center">
-        <img src="${item.photoSnapshot || '/assets/logo.jpg'}" alt="${item.productCodeSnapshot}" class="w-12 h-12 rounded-lg object-cover border border-slate-100 shrink-0">
-        <div class="flex-1 min-w-0 text-xs">
-          <span class="font-bold text-slate-800 block">${item.productCodeSnapshot}</span>
-          <p class="text-[11px] text-slate-500 truncate">${item.description || item.productNameSnapshot || ''}</p>
-          <p class="text-[10px] text-slate-400">${item.deliveryDateTime ? item.deliveryDateTime.replace('T', ' ') : ''} → ${item.returnDateTime ? item.returnDateTime.replace('T', ' ') : ''}</p>
-        </div>
-        <div class="text-right text-xs shrink-0 flex items-center gap-2">
-          <div class="flex flex-col items-end">
-            <span class="font-black text-slate-800 block text-right">₹ ${(item.quantity * item.rate).toFixed(2)}</span>
-            <div class="flex items-center gap-1 mt-1 bg-slate-100 rounded-lg p-0.5 border border-slate-200">
-              <button type="button" onclick="calc.changeItemQty(${idx}, -1)" class="w-6 h-6 flex items-center justify-center rounded-md bg-white hover:bg-slate-200 text-slate-800 font-black text-xs shadow-2xs active:scale-90 transition-transform" title="Decrease Qty">−</button>
-              <span class="text-xs font-bold text-slate-800 px-1 min-w-[20px] text-center">${item.quantity}</span>
-              <button type="button" onclick="calc.changeItemQty(${idx}, 1)" class="w-6 h-6 flex items-center justify-center rounded-md bg-white hover:bg-slate-200 text-slate-800 font-black text-xs shadow-2xs active:scale-90 transition-transform" title="Increase Qty">+</button>
+      <div class="bg-white p-3 rounded-2xl border border-slate-100 shadow-2xs flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+        <div class="flex items-start gap-3 flex-1 min-w-0">
+          <img src="${item.photoSnapshot || '/assets/logo.jpg'}" alt="${item.productCodeSnapshot}" class="w-12 h-12 rounded-xl object-cover border border-slate-100 shrink-0">
+          <div class="flex-1 min-w-0 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-bold text-slate-800 text-xs sm:text-sm truncate">${item.productCodeSnapshot}</span>
+              <span class="font-black text-slate-800 text-xs shrink-0 sm:hidden">₹ ${(item.quantity * item.rate).toFixed(2)}</span>
             </div>
-            <span class="text-[9px] text-slate-400 mt-0.5">@ ₹${parseFloat(item.rate).toFixed(2)}</span>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">${item.description || item.productNameSnapshot || ''}</p>
+            <p class="text-[10px] text-slate-400 mt-1 truncate">${this.formatItemDateTime(item.deliveryDateTime)} → ${this.formatItemDateTime(item.returnDateTime)}</p>
           </div>
-          <button type="button" onclick="calc.removeItem(${idx})" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg ml-1" title="Delete Item">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-          </button>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 text-xs shrink-0">
+          <div class="flex items-center gap-2 sm:flex-col sm:items-end">
+            <span class="hidden sm:block font-black text-slate-800 text-right">₹ ${(item.quantity * item.rate).toFixed(2)}</span>
+            <div class="flex items-center gap-1 bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+              <button type="button" onclick="calc.changeItemQty(${idx}, -1)" class="w-6 h-6 flex items-center justify-center rounded-md bg-white hover:bg-slate-200 text-slate-800 font-black text-xs shadow-2xs active:scale-90 transition-transform cursor-pointer" title="Decrease Qty">−</button>
+              <span class="text-xs font-bold text-slate-800 px-1.5 min-w-[22px] text-center">${item.quantity}</span>
+              <button type="button" onclick="calc.changeItemQty(${idx}, 1)" class="w-6 h-6 flex items-center justify-center rounded-md bg-white hover:bg-slate-200 text-slate-800 font-black text-xs shadow-2xs active:scale-90 transition-transform cursor-pointer" title="Increase Qty">+</button>
+            </div>
+            <span class="text-[10px] text-slate-400 whitespace-nowrap">@ ₹${parseFloat(item.rate).toFixed(2)}</span>
+          </div>
+          <div class="flex items-center gap-0.5">
+            <button type="button" onclick="if (typeof openEditItemModal === 'function') openEditItemModal(${idx})" class="p-1.5 text-brand-800 hover:bg-brand-50 rounded-lg cursor-pointer" title="Edit Item">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            </button>
+            <button type="button" onclick="calc.removeItem(${idx})" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer" title="Delete Item">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+            </button>
+          </div>
         </div>
       </div>
     `

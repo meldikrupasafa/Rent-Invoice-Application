@@ -1,12 +1,12 @@
-const CACHE_NAME = 'rent-invoice-safa-v6';
+const CACHE_NAME = 'rent-invoice-safa-v9';
 const PRECACHE_ASSETS = [
   '/',
   '/dashboard',
   '/css/app.css',
   '/js/classes/UIManager.js?v=6',
-  '/js/classes/InvoiceCalculator.js',
+  '/js/classes/InvoiceCalculator.js?v=3',
   '/js/classes/UpiQrModal.js',
-  '/js/classes/PWAInstaller.js',
+  '/js/classes/PWAInstaller.js?v=2',
   '/js/app.js?v=2',
   '/assets/logo.jpg',
   '/manifest.json'

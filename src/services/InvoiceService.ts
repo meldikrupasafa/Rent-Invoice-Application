@@ -70,20 +70,11 @@ export class InvoiceService extends BaseService<any> {
     };
   }
 
-  async createRentalInvoice(invoiceData: any): Promise<any> {
-    const {
-      customerId,
-      entryDate,
-      items,
-      discountType,
-      discountValue,
-      advanceAmount,
-      paymentMode,
-      depositAmount,
-      depositReceived,
-      notes
-    } = invoiceData;
-
+  private async validateCustomerAndItems(
+    customerId: string,
+    items: any[],
+    excludeInvoiceId?: string
+  ): Promise<void> {
     const customer = await this.customerRepo.findById(customerId);
     if (!customer) {
       throw new BadRequestError('Selected customer does not exist.');
@@ -120,7 +111,8 @@ export class InvoiceService extends BaseService<any> {
           item.productId,
           item.deliveryDateTime,
           item.returnDateTime,
-          item.quantity || 1
+          item.quantity || 1,
+          excludeInvoiceId
         );
         if (!avail.isAvailable) {
           throw new BadRequestError(
@@ -129,6 +121,79 @@ export class InvoiceService extends BaseService<any> {
         }
       }
     }
+  }
+
+  private async persistInvoiceItems(
+    invoiceId: string,
+    items: any[],
+    transaction: any,
+    existingItemsMap?: Map<string, any>
+  ): Promise<string[]> {
+    const statuses: string[] = [];
+
+    for (const item of items) {
+      let photoSnapshot = null;
+      let shortCode = item.productCodeSnapshot || '';
+      let title = item.productNameSnapshot || '';
+
+      if (item.productId) {
+        const product = await this.productRepo.findById(item.productId);
+        if (product) {
+          shortCode = product.shortCode;
+          title = product.title || product.shortCode;
+          photoSnapshot =
+            product.photoUrls && product.photoUrls.length ? product.photoUrls[0] : null;
+        }
+      }
+
+      const qty = parseInt(item.quantity, 10) || 1;
+      const rate = parseFloat(item.rate) || 0;
+      const prev = item.id && existingItemsMap ? existingItemsMap.get(String(item.id)) : null;
+      const itemStatus = prev?.itemStatus || 'booked';
+      statuses.push(itemStatus);
+
+      await this.invoiceItemModel.create(
+        {
+          invoiceId,
+          productId: item.productId || null,
+          productNameSnapshot: title,
+          productCodeSnapshot: shortCode,
+          photoSnapshot: photoSnapshot || item.photoSnapshot || '/assets/logo.jpg',
+          deliveryDateTime: item.deliveryDateTime ? new Date(item.deliveryDateTime) : null,
+          returnDateTime: item.returnDateTime ? new Date(item.returnDateTime) : null,
+          description: item.description || '',
+          quantity: qty,
+          rate,
+          totalAmount: parseFloat((qty * rate).toFixed(2)),
+          itemStatus,
+          readyAt: prev?.readyAt || null,
+          deliveredAt: prev?.deliveredAt || null,
+          returnedAt: prev?.returnedAt || null,
+          startKm: prev?.startKm || 0,
+          remarks: item.remarks !== undefined ? item.remarks : prev?.remarks || ''
+        },
+        { transaction }
+      );
+    }
+
+    return statuses;
+  }
+
+  async createRentalInvoice(invoiceData: any): Promise<any> {
+    const {
+      customerId,
+      entryDate,
+      items,
+      discountType,
+      discountValue,
+      advanceAmount,
+      paymentMode,
+      depositAmount,
+      depositReceived,
+      notes
+    } = invoiceData;
+
+    await this.validateCustomerAndItems(customerId, items);
 
     const calc = this.calculateFinancials(
       items,
@@ -168,46 +233,90 @@ export class InvoiceService extends BaseService<any> {
         { transaction }
       );
 
-      for (const item of items) {
-        let photoSnapshot = null;
-        let shortCode = item.productCodeSnapshot || '';
-        let title = item.productNameSnapshot || '';
-
-        if (item.productId) {
-          const product = await this.productRepo.findById(item.productId);
-          if (product) {
-            shortCode = product.shortCode;
-            title = product.title || product.shortCode;
-            photoSnapshot =
-              product.photoUrls && product.photoUrls.length ? product.photoUrls[0] : null;
-          }
-        }
-
-        const qty = parseInt(item.quantity, 10) || 1;
-        const rate = parseFloat(item.rate) || 0;
-
-        await this.invoiceItemModel.create(
-          {
-            invoiceId: invoice.id,
-            productId: item.productId || null,
-            productNameSnapshot: title,
-            productCodeSnapshot: shortCode,
-            photoSnapshot: photoSnapshot || item.photoSnapshot || '/assets/logo.jpg',
-            deliveryDateTime: item.deliveryDateTime ? new Date(item.deliveryDateTime) : null,
-            returnDateTime: item.returnDateTime ? new Date(item.returnDateTime) : null,
-            description: item.description || '',
-            quantity: qty,
-            rate,
-            totalAmount: parseFloat((qty * rate).toFixed(2)),
-            itemStatus: 'booked',
-            startKm: 0,
-            remarks: item.remarks || ''
-          },
-          { transaction }
-        );
-      }
+      await this.persistInvoiceItems(invoice.id, items, transaction);
 
       return invoice;
+    });
+  }
+
+  async updateRentalInvoice(id: string, invoiceData: any): Promise<any> {
+    const existingInvoice = await this.invoiceRepo.findWithDetails(id);
+    if (!existingInvoice) {
+      throw new NotFoundError('Invoice not found.');
+    }
+
+    const {
+      customerId,
+      entryDate,
+      items,
+      discountType,
+      discountValue,
+      advanceAmount,
+      paymentMode,
+      depositAmount,
+      depositReceived,
+      notes
+    } = invoiceData;
+
+    await this.validateCustomerAndItems(customerId, items, id);
+
+    const calc = this.calculateFinancials(
+      items,
+      discountType,
+      discountValue,
+      advanceAmount,
+      depositAmount,
+      depositReceived
+    );
+
+    return this.invoiceRepo.withTransaction(async (transaction: any) => {
+      const existingItemsMap = new Map<string, any>();
+      if (Array.isArray(existingInvoice.items)) {
+        for (const prevItem of existingInvoice.items) {
+          existingItemsMap.set(String(prevItem.id), prevItem);
+        }
+      }
+
+      await this.invoiceItemModel.destroy({
+        where: { invoiceId: id },
+        force: true,
+        transaction
+      });
+
+      const itemStatuses = await this.persistInvoiceItems(id, items, transaction, existingItemsMap);
+
+      let nextStatus = existingInvoice.status || 'booked';
+      if (itemStatuses.length > 0) {
+        if (itemStatuses.every((s) => s === 'returned')) {
+          nextStatus = calc.pendingAmount === 0 ? 'completed' : 'returned';
+        } else if (itemStatuses.some((s) => s === 'delivered' || s === 'returned')) {
+          nextStatus = 'delivered';
+        } else if (itemStatuses.every((s) => s === 'ready')) {
+          nextStatus = 'ready';
+        } else {
+          nextStatus = 'booked';
+        }
+      }
+
+      existingInvoice.customerId = customerId;
+      if (entryDate && !isNaN(new Date(entryDate).getTime())) {
+        existingInvoice.entryDate = new Date(entryDate);
+      }
+      existingInvoice.subTotal = calc.subTotal;
+      existingInvoice.discountType = calc.discountType;
+      existingInvoice.discountValue = calc.discountValue;
+      existingInvoice.totalAmount = calc.totalAmount;
+      existingInvoice.advanceAmount = calc.advanceAmount;
+      existingInvoice.paymentMode = paymentMode || 'CASH IN HAND';
+      existingInvoice.depositAmount = calc.depositAmount;
+      existingInvoice.depositReceived = calc.depositReceived;
+      existingInvoice.depositPending = calc.depositPending;
+      existingInvoice.pendingAmount = calc.pendingAmount;
+      existingInvoice.status = nextStatus;
+      existingInvoice.notes = notes;
+
+      await existingInvoice.save({ transaction });
+      return existingInvoice;
     });
   }
 

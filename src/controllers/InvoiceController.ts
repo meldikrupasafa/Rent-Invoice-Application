@@ -30,6 +30,8 @@ export class InvoiceController extends BaseController {
     this.list = this.list.bind(this);
     this.showCreateForm = this.showCreateForm.bind(this);
     this.create = this.create.bind(this);
+    this.showEditForm = this.showEditForm.bind(this);
+    this.update = this.update.bind(this);
     this.view = this.view.bind(this);
     this.downloadPdf = this.downloadPdf.bind(this);
     this.printHtml = this.printHtml.bind(this);
@@ -88,6 +90,7 @@ export class InvoiceController extends BaseController {
 
       this.renderView(res, 'pages/invoices/create', {
         title: 'Rent Invoice Entry',
+        invoice: null,
         customers,
         products,
         series: 'RNT',
@@ -104,11 +107,7 @@ export class InvoiceController extends BaseController {
   async create(req: Request, res: Response, next: NextFunction): Promise<any> {
     try {
       const invoice = await this.invoiceService.createRentalInvoice(req.body);
-      if (
-        req.xhr ||
-        req.headers['x-requested-with'] === 'XMLHttpRequest' ||
-        req.headers.accept?.includes('json')
-      ) {
+      if (this.wantsJson(req)) {
         return this.jsonCreated(
           res,
           {
@@ -123,6 +122,52 @@ export class InvoiceController extends BaseController {
         `/invoices/view/${invoice.id}`,
         'success',
         'Saved Successfully'
+      );
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async showEditForm(req: Request, res: Response, next: NextFunction): Promise<any> {
+    try {
+      const invoice = await this.invoiceService.getInvoiceForViewOrPdf(req.params.id);
+      const customers = await this.customerService.searchCustomers();
+      const products = await this.productService.getAllProducts();
+
+      this.renderView(res, 'pages/invoices/create', {
+        title: `Edit ${invoice.invoiceNumber || 'Invoice'}`,
+        invoice,
+        customers,
+        products,
+        series: invoice.series || 'RNT',
+        billNo: invoice.billNo,
+        currentDateTime: DateFormatter.toDisplayDateTime(invoice.entryDate),
+        DateFormatter,
+        CurrencyFormatter
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async update(req: Request, res: Response, next: NextFunction): Promise<any> {
+    try {
+      const invoice = await this.invoiceService.updateRentalInvoice(req.params.id, req.body);
+      if (this.wantsJson(req)) {
+        return this.jsonOk(
+          res,
+          {
+            invoice,
+            redirectUrl: `/invoices/view/${invoice.id}`
+          },
+          'Invoice updated successfully!'
+        );
+      }
+      return this.redirectWithToast(
+        res,
+        `/invoices/view/${invoice.id}`,
+        'success',
+        'Invoice updated successfully!'
       );
     } catch (err) {
       next(err);
