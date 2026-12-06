@@ -19,6 +19,7 @@ export class DeliveryService extends BaseService<any> {
     status = 'pending',
     startDate,
     endDate,
+    search = '',
     page: _page = 1,
     limit: _limit = 20
   }: any = {}): Promise<any> {
@@ -40,6 +41,11 @@ export class DeliveryService extends BaseService<any> {
       itemFilter.deliveryDateTime = { [Op.gte]: DateFormatter.parseFilterStart(startDate) };
     } else if (endDate) {
       itemFilter.deliveryDateTime = { [Op.lte]: DateFormatter.parseFilterEnd(endDate) };
+    }
+
+    const searchClauses = await this.invoiceRepo.getInvoiceItemSearchClauses(search);
+    if (searchClauses.length > 0) {
+      itemFilter[Op.or] = searchClauses;
     }
 
     const items = await this.invoiceItemModel.findAll({

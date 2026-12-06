@@ -4,7 +4,7 @@
     <%
       const invDateQuery = `&startDate=${encodeURIComponent(startDate || '')}&endDate=${encodeURIComponent(endDate || '')}${search ? `&search=${encodeURIComponent(search)}` : ''}`;
     %>
-    <div class="flex items-center justify-between gap-2 overflow-x-auto pb-1">
+    <div id="invoicesStatusRow" class="flex items-center justify-between gap-2 overflow-x-auto pb-1">
       <div class="flex gap-1.5 shrink-0">
         <a href="/invoices?status=all<%= invDateQuery %>" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all <%= currentStatus === 'all' ? 'bg-brand-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' %>">
           All
@@ -29,18 +29,28 @@
       </a>
     </div>
 
-    <%- include('../../partials/date-range-filter', {
-      actionPath: '/invoices',
-      currentStatus,
-      startDate,
-      endDate,
-      hideStatusPills: true,
-      searchValue: search,
-      DateFormatter
-    }) %>
+    <div class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+      <%- include('../../partials/search-input', {
+        inputId: 'invoiceSearchInput',
+        value: search,
+        placeholder: 'Search bill no, customer name, mobile, city...'
+      }) %>
+
+      <div id="invoicesDateWrap" class="shrink-0">
+        <%- include('../../partials/date-range-filter', {
+          actionPath: '/invoices',
+          currentStatus,
+          startDate,
+          endDate,
+          hideStatusPills: true,
+          searchValue: search,
+          DateFormatter
+        }) %>
+      </div>
+    </div>
 
     <!-- Summary Box (Responsive 3 Columns) -->
-    <div class="grid grid-cols-3 gap-2 sm:gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-100 text-center">
+    <div id="invoicesSummaryBox" class="grid grid-cols-3 gap-2 sm:gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-100 text-center">
       <div>
         <span class="text-[10px] sm:text-xs text-slate-500 font-medium block">Total (<%= totalCount %>)</span>
         <span class="text-xs sm:text-base font-bold text-slate-800"><%= CurrencyFormatter.toNumeric(summary.totalInvoiced) %></span>
@@ -57,14 +67,15 @@
   </div>
 
   <!-- Invoices Cards Grid (Tightly packed with items-start, no vertical gap inflation) -->
-  <% if (invoices.length === 0) { %>
-    <div class="bg-white p-12 rounded-3xl text-center border border-slate-100 shadow-xs">
-      <p class="text-sm font-semibold text-slate-500">No rent invoices found for this filter.</p>
-      <a href="/invoices/new" class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-brand-800 hover:bg-brand-900 text-white rounded-xl text-xs font-bold shadow-md transition-all">
-        <span>Create Invoice RNT#</span>
-      </a>
-    </div>
-  <% } else { %>
+  <div id="invoicesResultsGrid">
+    <% if (invoices.length === 0) { %>
+      <div class="bg-white p-12 rounded-3xl text-center border border-slate-100 shadow-xs">
+        <p class="text-sm font-semibold text-slate-500">No rent invoices found for this filter.</p>
+        <a href="/invoices/new" class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-brand-800 hover:bg-brand-900 text-white rounded-xl text-xs font-bold shadow-md transition-all">
+          <span>Create Invoice RNT#</span>
+        </a>
+      </div>
+    <% } else { %>
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4 items-start">
       <% invoices.forEach(inv => { 
         const base = typeof appBaseUrl !== 'undefined' ? appBaseUrl : '';
@@ -182,4 +193,24 @@
       <% }) %>
     </div>
   <% } %>
+  </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof UIManager !== 'undefined' && typeof UIManager.initDebouncedSearch === 'function') {
+      UIManager.initDebouncedSearch({
+        inputId: 'invoiceSearchInput',
+        swapIds: ['invoicesStatusRow', 'invoicesDateWrap', 'invoicesSummaryBox', 'invoicesResultsGrid'],
+        buildUrl: (query) => {
+          const params = new URLSearchParams(window.location.search);
+          if (!params.has('status')) params.set('status', '<%= currentStatus %>');
+          if (query) params.set('search', query);
+          else params.delete('search');
+          params.delete('page');
+          return '/invoices?' + params.toString();
+        }
+      });
+    }
+  });
+</script>

@@ -1,18 +1,27 @@
 <div class="space-y-4 pb-12">
   
   <!-- Filter & Date Bar -->
-  <div class="bg-white p-3 rounded-2xl shadow-xs border border-slate-100 space-y-3">
-    <%- include('../../partials/date-range-filter', {
-      actionPath: '/deliveries',
-      currentStatus,
-      startDate,
-      endDate,
-      rightLabel: 'Orders Scheduled',
-      DateFormatter
+  <div class="bg-white p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-3">
+    <div id="deliveryFilterWrap">
+      <%- include('../../partials/date-range-filter', {
+        actionPath: '/deliveries',
+        currentStatus,
+        startDate,
+        endDate,
+        searchValue: search,
+        rightLabel: 'Orders Scheduled',
+        DateFormatter
+      }) %>
+    </div>
+
+    <%- include('../../partials/search-input', {
+      inputId: 'deliverySearchInput',
+      value: search,
+      placeholder: 'Search bill no, product, customer, mobile...'
     }) %>
 
     <!-- Summary Numbers -->
-    <div class="grid grid-cols-4 gap-2 sm:gap-4 bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-100 text-center text-xs">
+    <div id="deliverySummaryBox" class="grid grid-cols-4 gap-2 sm:gap-4 bg-slate-50 p-3 sm:p-4 rounded-2xl border border-slate-100 text-center text-xs">
       <div>
         <span class="text-[10px] sm:text-xs text-slate-500 block">Orders</span>
         <span class="font-bold sm:text-base text-slate-800"><%= summary.totalOrders %></span>
@@ -33,10 +42,10 @@
   </div>
 
   <!-- Delivery Cards (Responsive 1 col mobile, 2 col tablet, 3 col desktop) -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 items-start">
+  <div id="deliveryResultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 items-start">
     <% if (items.length === 0) { %>
-      <div class="bg-white p-8 rounded-2xl text-center border border-slate-100">
-        <p class="text-sm font-semibold text-slate-500">No scheduled deliveries pending.</p>
+      <div class="bg-white p-8 rounded-2xl text-center border border-slate-100 col-span-full">
+        <p class="text-sm font-semibold text-slate-500">No scheduled deliveries found.</p>
       </div>
     <% } %>
 
@@ -268,4 +277,20 @@
       }
     }
   }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof UIManager !== 'undefined' && typeof UIManager.initDebouncedSearch === 'function') {
+      UIManager.initDebouncedSearch({
+        inputId: 'deliverySearchInput',
+        swapIds: ['deliveryFilterWrap', 'deliverySummaryBox', 'deliveryResultsGrid'],
+        buildUrl: (query) => {
+          const params = new URLSearchParams(window.location.search);
+          if (!params.has('status')) params.set('status', '<%= currentStatus %>');
+          if (query) params.set('search', query);
+          else params.delete('search');
+          return '/deliveries?' + params.toString();
+        }
+      });
+    }
+  });
 </script>

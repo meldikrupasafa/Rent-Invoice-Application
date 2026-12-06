@@ -22,7 +22,12 @@ export class ReturnService extends BaseService<any> {
     this.whatsAppService = whatsAppService;
   }
 
-  async getReturnList({ status = 'pending', startDate, endDate }: any = {}): Promise<any> {
+  async getReturnList({
+    status = 'pending',
+    startDate,
+    endDate,
+    search = ''
+  }: any = {}): Promise<any> {
     const itemFilter: any = {};
     if (status === 'pending') {
       itemFilter.itemStatus = { [Op.in]: ['delivered', 'ready'] };
@@ -41,6 +46,11 @@ export class ReturnService extends BaseService<any> {
       itemFilter.returnDateTime = { [Op.gte]: DateFormatter.parseFilterStart(startDate) };
     } else if (endDate) {
       itemFilter.returnDateTime = { [Op.lte]: DateFormatter.parseFilterEnd(endDate) };
+    }
+
+    const searchClauses = await this.invoiceRepo.getInvoiceItemSearchClauses(search);
+    if (searchClauses.length > 0) {
+      itemFilter[Op.or] = searchClauses;
     }
 
     const items = await this.invoiceItemModel.findAll({
