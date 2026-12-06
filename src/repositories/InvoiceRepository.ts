@@ -63,6 +63,67 @@ export class InvoiceRepository extends BaseRepository<any> {
     );
   }
 
+  async findMatchingCustomerIds(search: string): Promise<string[]> {
+    const cleanSearch = typeof search === 'string' ? search.trim() : '';
+    if (!cleanSearch) return [];
+    const CustomerModel = this.model.sequelize?.models?.Customer;
+    if (!CustomerModel) return [];
+
+    const matchedCustomers = await CustomerModel.findAll({
+      where: {
+        [Op.or]: [
+          { fullName: { [Op.iLike]: `%${cleanSearch}%` } },
+          { mobilePrimary: { [Op.iLike]: `%${cleanSearch}%` } },
+          { mobileSecondary: { [Op.iLike]: `%${cleanSearch}%` } },
+          { billingAddress: { [Op.iLike]: `%${cleanSearch}%` } }
+        ]
+      },
+      attributes: ['id'],
+      raw: true
+    });
+    return matchedCustomers.map((c: any) => c.id);
+  }
+
+  async findMatchingInvoiceIds(search: string): Promise<string[]> {
+    const cleanSearch = typeof search === 'string' ? search.trim() : '';
+    if (!cleanSearch) return [];
+
+    const matchingCustomerIds = await this.findMatchingCustomerIds(cleanSearch);
+    const clauses: any[] = [
+      { invoiceNumber: { [Op.iLike]: `%${cleanSearch}%` } },
+      { notes: { [Op.iLike]: `%${cleanSearch}%` } }
+    ];
+    if (/^\d+$/.test(cleanSearch)) {
+      clauses.push({ billNo: parseInt(cleanSearch, 10) });
+    }
+    if (matchingCustomerIds.length > 0) {
+      clauses.push({ customerId: { [Op.in]: matchingCustomerIds } });
+    }
+
+    const matched = await this.model.findAll({
+      where: { [Op.or]: clauses },
+      attributes: ['id'],
+      raw: true
+    });
+    return matched.map((inv: any) => inv.id);
+  }
+
+  async getInvoiceItemSearchClauses(search: string): Promise<any[]> {
+    const cleanSearch = typeof search === 'string' ? search.trim() : '';
+    if (!cleanSearch) return [];
+
+    const matchingInvoiceIds = await this.findMatchingInvoiceIds(cleanSearch);
+    const clauses: any[] = [
+      { productCodeSnapshot: { [Op.iLike]: `%${cleanSearch}%` } },
+      { productNameSnapshot: { [Op.iLike]: `%${cleanSearch}%` } },
+      { description: { [Op.iLike]: `%${cleanSearch}%` } }
+    ];
+    if (matchingInvoiceIds.length > 0) {
+      clauses.push({ invoiceId: { [Op.in]: matchingInvoiceIds } });
+    }
+    return clauses;
+  }
+
   async getFilteredInvoices({
     status = 'all',
     startDate,
@@ -92,21 +153,24 @@ export class InvoiceRepository extends BaseRepository<any> {
       filter.entryDate = { [Op.lte]: DateFormatter.parseFilterEnd(endDate) };
     }
 
-    const include: any[] = [
-      {
-        association: 'customer',
-        where: search
-          ? {
-              [Op.or]: [
-                { fullName: { [Op.iLike]: `%${search}%` } },
-                { mobilePrimary: { [Op.iLike]: `%${search}%` } },
-                { billingAddress: { [Op.iLike]: `%${search}%` } }
-              ]
-            }
-          : undefined
-      },
-      { association: 'items' }
-    ];
+    const cleanSearch = typeof search === 'string' ? search.trim() : '';
+    if (cleanSearch) {
+      const matchingCustomerIds = await this.findMatchingCustomerIds(cleanSearch);
+
+      const searchClauses: any[] = [
+        { invoiceNumber: { [Op.iLike]: `%${cleanSearch}%` } },
+        { notes: { [Op.iLike]: `%${cleanSearch}%` } }
+      ];
+      if (/^\d+$/.test(cleanSearch)) {
+        searchClauses.push({ billNo: parseInt(cleanSearch, 10) });
+      }
+      if (matchingCustomerIds.length > 0) {
+        searchClauses.push({ customerId: { [Op.in]: matchingCustomerIds } });
+      }
+      filter[Op.or] = searchClauses;
+    }
+
+    const include: any[] = [{ association: 'customer' }, { association: 'items' }];
 
     const numPage = typeof page === 'string' ? parseInt(page, 10) : page;
     const numLimit = typeof limit === 'string' ? parseInt(limit, 10) : limit;
@@ -124,7 +188,6 @@ export class InvoiceRepository extends BaseRepository<any> {
     // Compute summary totals
     const allMatches = await this.model.findAll({
       where: filter,
-      include: search ? include.slice(0, 1) : [],
       attributes: ['subTotal', 'discountValue', 'totalAmount', 'advanceAmount', 'pendingAmount']
     });
 

@@ -16,12 +16,13 @@ export class ReturnController extends BaseController {
   async list(req: Request, res: Response, next: NextFunction): Promise<any> {
     try {
       const status = (req.query.status as string) || 'pending';
+      const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
       const { startDate, endDate } = DateFormatter.resolveFilterDates(
         req.query.startDate,
         req.query.endDate
       );
 
-      const data = await this.returnService.getReturnList({ status, startDate, endDate });
+      const data = await this.returnService.getReturnList({ status, startDate, endDate, search });
 
       this.renderView(res, 'pages/returns/list', {
         title: 'Return List',
@@ -30,6 +31,7 @@ export class ReturnController extends BaseController {
         currentStatus: status,
         startDate,
         endDate,
+        search,
         whatsAppService: this.whatsAppService,
         CurrencyFormatter,
         DateFormatter

@@ -314,6 +314,98 @@ class UIManager {
       UIManager.showToast(err?.message || defaultErrorMessage, 'error');
     }
   }
+
+  /**
+   * Binds debounced live fetch search to a search input, swapping matching server-rendered
+   * containers without losing input focus or typing continuity.
+   */
+  static initDebouncedSearch({
+    inputId,
+    swapIds = [],
+    buildUrl,
+    debounceMs = 320,
+    onAfterSwap = null
+  }) {
+    const input = document.getElementById(inputId);
+    if (!input || input.dataset.liveSearchBound === 'true') return;
+    input.dataset.liveSearchBound = 'true';
+
+    const clearBtn = document.getElementById(`${inputId}ClearBtn`);
+    const spinnerEl = document.getElementById(`${inputId}Spinner`);
+    let timer = null;
+    let controller = null;
+
+    const syncClearVisibility = () => {
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !input.value);
+      }
+    };
+    syncClearVisibility();
+
+    const executeSearch = async (queryValue) => {
+      if (controller) controller.abort();
+      controller = new AbortController();
+      if (spinnerEl) spinnerEl.classList.remove('hidden');
+
+      try {
+        const url = buildUrl(queryValue.trim());
+        const res = await fetch(url, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          credentials: 'same-origin',
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error('Search request failed');
+
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+
+        swapIds.forEach((id) => {
+          const currentEl = document.getElementById(id);
+          const nextEl = doc.getElementById(id);
+          if (currentEl && nextEl) {
+            currentEl.innerHTML = nextEl.innerHTML;
+          }
+        });
+
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', url);
+        }
+        if (typeof onAfterSwap === 'function') {
+          onAfterSwap(queryValue.trim());
+        }
+      } catch (err) {
+        if (err?.name !== 'AbortError') {
+          console.warn('Live search fallback notice:', err);
+        }
+      } finally {
+        if (spinnerEl) spinnerEl.classList.add('hidden');
+      }
+    };
+
+    input.addEventListener('input', () => {
+      syncClearVisibility();
+      clearTimeout(timer);
+      timer = setTimeout(() => executeSearch(input.value), debounceMs);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(timer);
+        executeSearch(input.value);
+      }
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        syncClearVisibility();
+        clearTimeout(timer);
+        executeSearch('');
+        input.focus();
+      });
+    }
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

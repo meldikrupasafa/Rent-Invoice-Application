@@ -1,28 +1,22 @@
 <div class="space-y-4">
   <!-- Search & Add Bar -->
-  <div class="bg-white p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 flex gap-3 items-center justify-between">
-    <div class="relative flex-1">
-      <input 
-        type="text" 
-        value="<%= search %>" 
-        placeholder="Search customer name, phone or address..."
-        class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold focus:ring-1 focus:ring-brand-800 outline-hidden"
-        onkeydown="if(event.key === 'Enter') location.href='/customers?search=' + encodeURIComponent(this.value)"
-      >
-      <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-      </div>
-    </div>
+  <div class="bg-white p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
+    <%- include('../../partials/search-input', {
+      inputId: 'customerSearchInput',
+      value: search,
+      placeholder: 'Search customer name, phone or address...'
+    }) %>
     <a 
       href="/customers/new"
-      class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-sm shrink-0 transition-all active:scale-98"
+      class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm shrink-0 transition-all active:scale-98"
     >
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
       <span>Add Customer</span>
     </a>
   </div>
 
   <!-- Customer Cards Grid (1 col mobile, 2 col tablet, 3 col desktop) -->
+  <div id="customersResultsContainer">
   <% if (customers.length === 0) { %>
     <div class="bg-white p-12 rounded-3xl text-center border border-slate-100 shadow-xs">
       <p class="text-sm font-semibold text-slate-500">No customers found.</p>
@@ -129,4 +123,23 @@
       <% }) %>
     </div>
   <% } %>
+  </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (typeof UIManager !== 'undefined' && typeof UIManager.initDebouncedSearch === 'function') {
+      UIManager.initDebouncedSearch({
+        inputId: 'customerSearchInput',
+        swapIds: ['customersResultsContainer'],
+        buildUrl: (query) => {
+          const params = new URLSearchParams(window.location.search);
+          if (query) params.set('search', query);
+          else params.delete('search');
+          const qs = params.toString();
+          return '/customers' + (qs ? '?' + qs : '');
+        }
+      });
+    }
+  });
+</script>

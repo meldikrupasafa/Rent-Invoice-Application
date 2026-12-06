@@ -260,18 +260,51 @@
       </button>
     </div>
 
-    <!-- Product Picker -->
+    <!-- Product Picker (Custom Photo Dropdown synced with hidden #modalProductId) -->
     <div>
       <label class="block text-xs font-semibold text-slate-700 mb-1">Products</label>
       <div class="flex gap-2 items-center">
-        <select id="modalProductId" onchange="handleModalProductChange(this)" class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
-          <option value="">Select Product or Add New</option>
-          <% products.forEach(p => { %>
-            <option value="<%= p.id %>" data-shortcode="<%= p.shortCode %>" data-title="<%= p.title %>" data-rate="<%= p.rentPrice %>" data-photo="<%= p.photoUrls && p.photoUrls[0] ? p.photoUrls[0] : '/assets/logo.jpg' %>" data-totalstock="<%= p.totalStock %>">
-              <%= p.shortCode %> - <%= p.title || 'Safa' %> (₹<%= p.rentPrice %>)
-            </option>
-          <% }) %>
-        </select>
+        <div id="productPickerWrapper" class="relative flex-1 min-w-0">
+          <select id="modalProductId" onchange="handleModalProductChange(this)" class="hidden" aria-hidden="true" tabindex="-1">
+            <option value="">Select Product or Add New</option>
+            <% products.forEach(p => { %>
+              <option value="<%= p.id %>" data-shortcode="<%= p.shortCode %>" data-title="<%= p.title %>" data-rate="<%= p.rentPrice %>" data-photo="<%= p.photoUrls && p.photoUrls[0] ? p.photoUrls[0] : '/assets/logo.jpg' %>" data-totalstock="<%= p.totalStock %>">
+                <%= p.shortCode %> - <%= p.title || 'Safa' %> (₹<%= p.rentPrice %>)
+              </option>
+            <% }) %>
+          </select>
+
+          <button
+            type="button"
+            id="productPickerBtn"
+            onclick="toggleProductPickerMenu()"
+            aria-expanded="false"
+            class="w-full px-2.5 py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 focus:border-brand-800 focus:ring-1 focus:ring-brand-800 rounded-xl flex items-center gap-2 text-left transition-colors cursor-pointer"
+          >
+            <img id="productPickerThumb" src="/assets/logo.jpg" alt="" class="w-7 h-7 rounded-lg object-cover border border-slate-200 shrink-0 hidden">
+            <span id="productPickerLabel" class="flex-1 min-w-0 truncate text-xs font-bold text-slate-800 py-1">Select Product or Add New</span>
+            <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div
+            id="productPickerMenu"
+            class="hidden absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden"
+          >
+            <div class="p-2 border-b border-slate-100 bg-slate-50/70">
+              <input
+                type="text"
+                id="productPickerSearch"
+                placeholder="Search product..."
+                oninput="renderProductPickerOptions(this.value)"
+                class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 outline-hidden focus:border-brand-800"
+              >
+            </div>
+            <div id="productPickerOptions" class="max-h-56 overflow-y-auto divide-y divide-slate-50"></div>
+          </div>
+        </div>
+
         <button 
           type="button" 
           onclick="openQuickProductModal()" 
@@ -371,7 +404,141 @@
     if (Array.isArray(INITIAL_INVOICE_ITEMS) && INITIAL_INVOICE_ITEMS.length > 0) {
       calc.loadItems(INITIAL_INVOICE_ITEMS);
     }
+    syncProductPickerUI();
   });
+
+  document.addEventListener('click', (e) => {
+    const wrapper = document.getElementById('productPickerWrapper');
+    if (wrapper && !wrapper.contains(e.target)) {
+      closeProductPickerMenu();
+    }
+  });
+
+  function toggleProductPickerMenu() {
+    const menu = document.getElementById('productPickerMenu');
+    const btn = document.getElementById('productPickerBtn');
+    const searchInput = document.getElementById('productPickerSearch');
+    if (!menu) return;
+    const isHidden = menu.classList.contains('hidden');
+    if (isHidden) {
+      if (searchInput) searchInput.value = '';
+      renderProductPickerOptions('');
+      menu.classList.remove('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      setTimeout(() => searchInput?.focus(), 40);
+    } else {
+      closeProductPickerMenu();
+    }
+  }
+
+  function closeProductPickerMenu() {
+    const menu = document.getElementById('productPickerMenu');
+    const btn = document.getElementById('productPickerBtn');
+    if (menu) menu.classList.add('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function selectProductPickerOption(productId) {
+    const select = document.getElementById('modalProductId');
+    if (!select) return;
+    select.value = productId || '';
+    closeProductPickerMenu();
+    handleModalProductChange(select);
+  }
+
+  function renderProductPickerOptions(filterText = '') {
+    const select = document.getElementById('modalProductId');
+    const listEl = document.getElementById('productPickerOptions');
+    if (!select || !listEl) return;
+
+    const term = String(filterText || '').trim().toLowerCase();
+    const currentVal = select.value || '';
+    listEl.innerHTML = '';
+
+    let shown = 0;
+    Array.from(select.options).forEach((opt) => {
+      if (!opt.value) return;
+      const code = opt.dataset.shortcode || '';
+      const title = opt.dataset.title || '';
+      const rate = opt.dataset.rate || '0';
+      const photo = opt.dataset.photo || '/assets/logo.jpg';
+      const label = opt.textContent ? opt.textContent.trim() : `${code} - ${title || 'Safa'}`;
+
+      if (term && !label.toLowerCase().includes(term) && !code.toLowerCase().includes(term)) {
+        return;
+      }
+      shown++;
+      const isSelected = String(opt.value) === String(currentVal);
+      const rowBtn = document.createElement('button');
+      rowBtn.type = 'button';
+      rowBtn.className = `w-full px-3 py-2 flex items-center gap-2.5 text-left transition-colors cursor-pointer ${isSelected ? 'bg-brand-50 text-brand-900' : 'hover:bg-slate-50 text-slate-800'}`;
+      rowBtn.onclick = () => selectProductPickerOption(opt.value);
+
+      const img = document.createElement('img');
+      img.src = photo;
+      img.alt = code || 'Product';
+      img.className = 'w-9 h-9 rounded-lg object-cover border border-slate-200 shrink-0 bg-slate-100';
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'flex-1 min-w-0';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'block text-xs font-bold truncate';
+      nameEl.textContent = code && title && title !== code ? `${code} - ${title}` : (code || title || label);
+
+      const rateEl = document.createElement('span');
+      rateEl.className = 'block text-[10px] font-semibold text-emerald-700';
+      rateEl.textContent = `₹${parseFloat(rate || 0).toFixed(2)}`;
+
+      textWrap.appendChild(nameEl);
+      textWrap.appendChild(rateEl);
+      rowBtn.appendChild(img);
+      rowBtn.appendChild(textWrap);
+
+      if (isSelected) {
+        const check = document.createElement('span');
+        check.className = 'text-brand-800 font-bold text-xs shrink-0';
+        check.textContent = '✓';
+        rowBtn.appendChild(check);
+      }
+
+      listEl.appendChild(rowBtn);
+    });
+
+    if (shown === 0) {
+      const emptyEl = document.createElement('p');
+      emptyEl.className = 'text-xs text-slate-400 text-center py-4';
+      emptyEl.textContent = 'No matching products';
+      listEl.appendChild(emptyEl);
+    }
+  }
+
+  function syncProductPickerUI() {
+    const select = document.getElementById('modalProductId');
+    const thumbEl = document.getElementById('productPickerThumb');
+    const labelEl = document.getElementById('productPickerLabel');
+    if (!select || !labelEl) return;
+
+    const selected = select.options[select.selectedIndex];
+    if (!selected || !selected.value) {
+      if (thumbEl) {
+        thumbEl.src = '/assets/logo.jpg';
+        thumbEl.classList.add('hidden');
+      }
+      labelEl.textContent = 'Select Product or Add New';
+    } else {
+      const code = selected.dataset.shortcode || '';
+      const title = selected.dataset.title || '';
+      const photo = selected.dataset.photo || '/assets/logo.jpg';
+      if (thumbEl) {
+        thumbEl.src = photo;
+        thumbEl.classList.remove('hidden');
+      }
+      labelEl.textContent = code && title && title !== code ? `${code} - ${title}` : (code || title || selected.textContent.trim());
+    }
+
+    renderProductPickerOptions(document.getElementById('productPickerSearch')?.value || '');
+  }
 
   function openAddItemModal() {
     editingItemIndex = null;
@@ -412,6 +579,7 @@
       select.selectedIndex = 1;
       handleModalProductChange(select);
     } else {
+      syncProductPickerUI();
       checkModalAvailability();
     }
   }
@@ -454,6 +622,8 @@
 
     calculateModalTotal();
     validateModalDates();
+    syncProductPickerUI();
+    closeProductPickerMenu();
     document.getElementById('addItemModal').classList.remove('hidden');
     checkModalAvailability();
   }
@@ -511,10 +681,12 @@
   }
 
   function closeAddItemModal() {
+    closeProductPickerMenu();
     document.getElementById('addItemModal').classList.add('hidden');
   }
 
   function handleModalProductChange(select) {
+    syncProductPickerUI();
     const selected = select.options[select.selectedIndex];
     if (!selected || !selected.value) {
       document.getElementById('modalItemPhoto').src = '/assets/logo.jpg';
