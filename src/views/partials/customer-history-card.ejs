@@ -1,0 +1,77 @@
+<!-- Selected Customer Previous Invoice History Card (Populated via /api/customers/:id/history) -->
+<div
+  id="customerHistoryCard"
+  class="hidden bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-3 max-w-full overflow-hidden"
+>
+  <div class="flex items-center justify-between gap-2 flex-wrap">
+    <div class="flex items-center gap-2 min-w-0">
+      <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider truncate">
+        Previous Customer History
+      </h3>
+      <span
+        id="customerHistoryBadge"
+        class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 bg-slate-100 text-slate-600"
+      >
+        Loading...
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <a
+        id="customerHistoryProfileLink"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-[11px] font-bold text-brand-800 hover:underline hidden"
+      >
+        Full Ledger ↗
+      </a>
+      <button
+        type="button"
+        id="customerHistoryToggleBtn"
+        onclick="toggleCustomerHistoryBody()"
+        class="hidden px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer transition-colors"
+      >
+        Show
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading Skeleton -->
+  <div id="customerHistoryLoading" class="hidden py-3 text-center text-xs font-semibold text-slate-400 animate-pulse">
+    Fetching customer invoice history...
+  </div>
+
+  <!-- Error Message -->
+  <div id="customerHistoryError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+
+  <!-- Summary Strip -->
+  <div
+    id="customerHistorySummary"
+    class="hidden grid grid-cols-3 gap-2 sm:gap-3 bg-slate-50 p-2.5 sm:p-3 rounded-2xl border border-slate-100 text-center"
+  >
+    <div>
+      <span class="text-[10px] sm:text-xs text-slate-500 font-medium block">Previous Bills</span>
+      <span id="histTotalInvoices" class="text-xs sm:text-sm font-black text-slate-800">0</span>
+    </div>
+    <div>
+      <span class="text-[10px] sm:text-xs text-slate-500 font-medium block">Pending Dues</span>
+      <span id="histTotalPending" class="text-xs sm:text-sm font-black text-rose-600">₹ 0.00</span>
+    </div>
+    <div>
+      <span class="text-[10px] sm:text-xs text-slate-500 font-medium block">Deposit Held</span>
+      <span id="histTotalDeposit" class="text-xs sm:text-sm font-black text-emerald-700">₹ 0.00</span>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    id="customerHistoryEmpty"
+    class="hidden p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs font-semibold text-slate-500 text-center"
+  >
+    First-time customer — no previous rent invoices found.
+  </div>
+
+  <!-- Previous Invoices Scrollable List -->
+  <div id="customerHistoryBody" class="hidden max-h-64 overflow-y-auto space-y-2 pr-0.5"></div>
+</div>

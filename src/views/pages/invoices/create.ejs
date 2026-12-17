@@ -58,8 +58,9 @@
             <div class="flex gap-2 min-w-0">
               <select id="customerIdSelect" name="customerId" required class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-1 focus:ring-brand-800 outline-hidden">
                 <option value="">Select Customer or Add New by Plus click</option>
+                <% const preCustomerId = isEdit ? String(invoice.customerId) : (typeof selectedCustomerId !== 'undefined' ? String(selectedCustomerId) : ''); %>
                 <% customers.forEach(c => { %>
-                  <option value="<%= c.id %>" <%= (isEdit && String(invoice.customerId) === String(c.id)) ? 'selected' : '' %>><%= c.fullName %> - <%= c.mobilePrimary %> (<%= c.billingAddress || 'botad' %>)</option>
+                  <option value="<%= c.id %>" <%= (preCustomerId && preCustomerId === String(c.id)) ? 'selected' : '' %>><%= c.fullName %> - <%= c.mobilePrimary %> (<%= c.billingAddress || 'botad' %>)</option>
                 <% }) %>
               </select>
               <button 
@@ -79,6 +80,9 @@
             <input type="text" name="notes" value="<%= isEdit && invoice.notes ? invoice.notes : '' %>" placeholder="e.g. Wedding Groom Safa set, Haldi function ceremony" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-hidden">
           </div>
         </div>
+
+        <!-- Customer Previous History Panel -->
+        <%- include('../../partials/customer-history-card') %>
 
         <!-- Booked Line Items Card -->
         <div class="bg-white p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl shadow-xs border border-slate-100 space-y-4 max-w-full overflow-hidden">
@@ -405,7 +409,278 @@
       calc.loadItems(INITIAL_INVOICE_ITEMS);
     }
     syncProductPickerUI();
+
+    const customerSelect = document.getElementById('customerIdSelect');
+    if (customerSelect) {
+      customerSelect.addEventListener('change', () => {
+        loadCustomerPreviousHistory(customerSelect.value);
+      });
+      if (customerSelect.value) {
+        loadCustomerPreviousHistory(customerSelect.value);
+      }
+    }
   });
+
+  let customerHistoryAbortController = null;
+  let customerHistoryCount = 0;
+
+  function formatHistoryDate(dateVal) {
+    if (!dateVal) return '';
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return '';
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function toggleCustomerHistoryBody(forceShow) {
+    const bodyEl = document.getElementById('customerHistoryBody');
+    const toggleBtn = document.getElementById('customerHistoryToggleBtn');
+    if (!bodyEl || !toggleBtn) return;
+
+    const shouldShow =
+      typeof forceShow === 'boolean' ? forceShow : bodyEl.classList.contains('hidden');
+    bodyEl.classList.toggle('hidden', !shouldShow);
+    toggleBtn.textContent = shouldShow
+      ? 'Hide'
+      : `Show (${customerHistoryCount})`;
+  }
+
+  async function loadCustomerPreviousHistory(customerId) {
+    const card = document.getElementById('customerHistoryCard');
+    const loadingEl = document.getElementById('customerHistoryLoading');
+    const errEl = document.getElementById('customerHistoryError');
+    const summaryEl = document.getElementById('customerHistorySummary');
+    const emptyEl = document.getElementById('customerHistoryEmpty');
+    const bodyEl = document.getElementById('customerHistoryBody');
+    const badgeEl = document.getElementById('customerHistoryBadge');
+    const profileLink = document.getElementById('customerHistoryProfileLink');
+    const toggleBtn = document.getElementById('customerHistoryToggleBtn');
+
+    if (!card) return;
+
+    if (!customerId) {
+      if (customerHistoryAbortController) customerHistoryAbortController.abort();
+      card.classList.add('hidden');
+      return;
+    }
+
+    if (customerHistoryAbortController) customerHistoryAbortController.abort();
+    customerHistoryAbortController = new AbortController();
+
+    card.classList.remove('hidden');
+    loadingEl?.classList.remove('hidden');
+    errEl?.classList.add('hidden');
+    summaryEl?.classList.add('hidden');
+    emptyEl?.classList.add('hidden');
+    bodyEl?.classList.add('hidden');
+    toggleBtn?.classList.add('hidden');
+    if (badgeEl) {
+      badgeEl.className =
+        'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 bg-slate-100 text-slate-600';
+      badgeEl.textContent = 'Loading...';
+    }
+    if (profileLink) {
+      profileLink.href = `/customers/view/${encodeURIComponent(customerId)}`;
+      profileLink.classList.remove('hidden');
+    }
+
+    try {
+      const excludeQuery = CURRENT_EDIT_INVOICE_ID
+        ? `?excludeInvoiceId=${encodeURIComponent(CURRENT_EDIT_INVOICE_ID)}`
+        : '';
+      const res = await fetch(
+        `/api/customers/${encodeURIComponent(customerId)}/history${excludeQuery}`,
+        {
+          headers: {
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          credentials: 'same-origin',
+          signal: customerHistoryAbortController.signal
+        }
+      );
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Unable to load customer history.');
+      }
+
+      const data = json.data || {};
+      const summary = data.summary || {};
+      const invoices = Array.isArray(data.invoices) ? data.invoices : [];
+      customerHistoryCount = summary.totalInvoices || invoices.length;
+
+      loadingEl?.classList.add('hidden');
+      summaryEl?.classList.remove('hidden');
+
+      const totalInvEl = document.getElementById('histTotalInvoices');
+      const totalPendEl = document.getElementById('histTotalPending');
+      const totalDepEl = document.getElementById('histTotalDeposit');
+
+      const totalPending = parseFloat(summary.totalPending || 0) || 0;
+      const totalDeposit = parseFloat(summary.totalDepositHeld || 0) || 0;
+
+      if (totalInvEl) totalInvEl.textContent = String(customerHistoryCount);
+      if (totalPendEl) {
+        totalPendEl.textContent = `₹ ${totalPending.toFixed(2)}`;
+        totalPendEl.className = `text-xs sm:text-sm font-black ${
+          totalPending > 0 ? 'text-rose-600' : 'text-emerald-700'
+        }`;
+      }
+      if (totalDepEl) totalDepEl.textContent = `₹ ${totalDeposit.toFixed(2)}`;
+
+      if (badgeEl) {
+        if (customerHistoryCount === 0) {
+          badgeEl.className =
+            'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 bg-slate-100 text-slate-600';
+          badgeEl.textContent = 'New Customer';
+        } else if (totalPending > 0) {
+          badgeEl.className =
+            'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 bg-rose-50 text-rose-700 border border-rose-200';
+          badgeEl.textContent = `Due: ₹${totalPending.toFixed(0)}`;
+        } else {
+          badgeEl.className =
+            'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badgeEl.textContent = 'All Clear';
+        }
+      }
+
+      if (bodyEl) bodyEl.innerHTML = '';
+
+      if (invoices.length === 0) {
+        emptyEl?.classList.remove('hidden');
+        return;
+      }
+
+      invoices.forEach((inv) => {
+        const row = document.createElement('div');
+        row.className =
+          'p-3 rounded-2xl border border-slate-100 bg-slate-50/70 space-y-2 text-xs';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-2 flex-wrap';
+
+        const leftTop = document.createElement('div');
+        leftTop.className = 'flex items-center gap-1.5 flex-wrap min-w-0';
+
+        const invLink = document.createElement('a');
+        invLink.href = `/invoices/view/${encodeURIComponent(inv.id)}`;
+        invLink.target = '_blank';
+        invLink.rel = 'noopener noreferrer';
+        invLink.className = 'font-black text-brand-800 hover:underline';
+        invLink.textContent = inv.invoiceNumber || 'RNT#';
+
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'text-[11px] text-slate-400 font-medium';
+        dateSpan.textContent = `• ${formatHistoryDate(inv.entryDate)}`;
+
+        const statusSpan = document.createElement('span');
+        statusSpan.className =
+          'px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-white border border-slate-200 text-slate-600';
+        statusSpan.textContent = String(inv.status || 'booked');
+
+        leftTop.appendChild(invLink);
+        leftTop.appendChild(dateSpan);
+        leftTop.appendChild(statusSpan);
+
+        const invPending = parseFloat(inv.pendingAmount || 0) || 0;
+        const invPaid = parseFloat(inv.advanceAmount || 0) || 0;
+        const invTotal = parseFloat(inv.totalAmount || 0) || 0;
+
+        const payBadge = document.createElement('span');
+        if (invPending <= 0 && invTotal > 0) {
+          payBadge.className =
+            'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+          payBadge.textContent = 'PAID';
+        } else if (invPaid > 0 && invPending > 0) {
+          payBadge.className =
+            'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-50 text-amber-700 border border-amber-200 shrink-0';
+          payBadge.textContent = 'PARTIAL';
+        } else {
+          payBadge.className =
+            'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
+          payBadge.textContent = 'DUE';
+        }
+
+        topRow.appendChild(leftTop);
+        topRow.appendChild(payBadge);
+        row.appendChild(topRow);
+
+        const itemsList = Array.isArray(inv.items)
+          ? inv.items
+              .map((it) => `${it.productCodeSnapshot || it.productNameSnapshot || 'Item'} ×${it.quantity || 1}`)
+              .join(', ')
+          : '';
+        if (itemsList) {
+          const itemsLine = document.createElement('p');
+          itemsLine.className = 'text-[11px] text-slate-700 font-semibold truncate';
+          itemsLine.textContent = itemsList;
+          row.appendChild(itemsLine);
+        }
+
+        if (inv.notes) {
+          const notesLine = document.createElement('p');
+          notesLine.className = 'text-[11px] text-slate-500 truncate';
+          notesLine.textContent = `Notes: ${inv.notes}`;
+          row.appendChild(notesLine);
+        }
+
+        const bottomRow = document.createElement('div');
+        bottomRow.className =
+          'flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70';
+
+        const amtText = document.createElement('span');
+        amtText.className = 'text-[11px] text-slate-600 font-medium';
+        amtText.textContent = `Bill: ₹${invTotal.toFixed(0)} • Paid: ₹${invPaid.toFixed(0)} • Pending: ₹${invPending.toFixed(0)}`;
+
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'flex items-center gap-1.5 shrink-0';
+
+        const viewBtn = document.createElement('a');
+        viewBtn.href = `/invoices/view/${encodeURIComponent(inv.id)}`;
+        viewBtn.target = '_blank';
+        viewBtn.rel = 'noopener noreferrer';
+        viewBtn.className =
+          'px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[11px] transition-colors';
+        viewBtn.textContent = 'View';
+        actionsWrap.appendChild(viewBtn);
+
+        if (invPending > 0) {
+          const payBtn = document.createElement('a');
+          payBtn.href = `/receipts/new?customerId=${encodeURIComponent(customerId)}&invoiceId=${encodeURIComponent(inv.id)}`;
+          payBtn.target = '_blank';
+          payBtn.rel = 'noopener noreferrer';
+          payBtn.className =
+            'px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition-colors';
+          payBtn.textContent = 'Collect Due';
+          actionsWrap.appendChild(payBtn);
+        }
+
+        bottomRow.appendChild(amtText);
+        bottomRow.appendChild(actionsWrap);
+        row.appendChild(bottomRow);
+        bodyEl?.appendChild(row);
+      });
+
+      toggleBtn?.classList.remove('hidden');
+      // Auto-expand when customer has pending dues so counter staff see unpaid balances immediately
+      toggleCustomerHistoryBody(totalPending > 0);
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      loadingEl?.classList.add('hidden');
+      if (errEl) {
+        errEl.textContent = err?.message || 'Failed to load previous history.';
+        errEl.classList.remove('hidden');
+      }
+      if (badgeEl) {
+        badgeEl.className =
+          'px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 bg-rose-50 text-rose-700';
+        badgeEl.textContent = 'Error';
+      }
+    }
+  }
 
   document.addEventListener('click', (e) => {
     const wrapper = document.getElementById('productPickerWrapper');

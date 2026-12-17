@@ -49,6 +49,22 @@ export class ApiController extends BaseController {
     }
   }
 
+  async getCustomerHistory(req: Request, res: Response, next: NextFunction): Promise<any> {
+    try {
+      const { customerId } = req.params;
+      const excludeInvoiceId = req.query.excludeInvoiceId
+        ? String(req.query.excludeInvoiceId)
+        : undefined;
+      const history = await this.customerService.getCustomerInvoiceHistorySummary(
+        customerId,
+        excludeInvoiceId
+      );
+      return this.jsonOk(res, history);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   async generateUpiQr(req: Request, res: Response, next: NextFunction): Promise<any> {
     try {
       const { amount, invoiceNumber } = req.query;
