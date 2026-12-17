@@ -91,6 +91,7 @@ export class InvoiceController extends BaseController {
       this.renderView(res, 'pages/invoices/create', {
         title: 'Rent Invoice Entry',
         invoice: null,
+        selectedCustomerId: (req.query.customerId as string) || '',
         customers,
         products,
         series: 'RNT',
