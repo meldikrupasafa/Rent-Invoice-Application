@@ -60,23 +60,7 @@ export class DeliveryService extends BaseService<any> {
       order: [['deliveryDateTime', 'ASC']]
     });
 
-    const summary = {
-      totalOrders: new Set(items.map((i: any) => i.invoiceId)).size,
-      totalProducts: items.length,
-      totalQty: items.reduce((sum: number, i: any) => sum + (i.quantity || 1), 0),
-      advance: items.reduce(
-        (sum: number, i: any) => sum + parseFloat(i.invoice?.advanceAmount || 0),
-        0
-      ),
-      deposit: items.reduce(
-        (sum: number, i: any) => sum + parseFloat(i.invoice?.depositReceived || 0),
-        0
-      ),
-      pending: items.reduce(
-        (sum: number, i: any) => sum + parseFloat(i.invoice?.pendingAmount || 0),
-        0
-      )
-    };
+    const summary = this.summarizeUniqueInvoiceItems(items);
 
     return {
       summary,
